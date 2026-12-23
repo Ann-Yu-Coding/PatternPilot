@@ -2,7 +2,7 @@
 
 This is the single source of truth for product decisions. Every tool (Codex, ChatGPT, Claude) and every contributor reads this before working. **Whenever a decision is made anywhere, update this file.**
 
-Last updated: 2026-11-11 (homepage demo and Progress next step)
+Last updated: 2026-12-23 (passages rebuilt from the construction rules)
 
 ---
 
@@ -76,6 +76,12 @@ For each source question, record only the blueprint:
 - difficulty and where the blanks fall in the passage
 
 Then write a **completely new passage** from the blueprint, with new sentences and a new specific subject. AI drafting is fine; a human reviews every passage. **Don't paraphrase sentence by sentence.** A close paraphrase can still infringe copyright.
+
+**Construction rules** (from [`research/complete-the-words-patterns.md`](research/complete-the-words-patterns.md) §1, enforced by `pattern-passages.test.ts`):
+- 4–5 sentences, on a new topic. Check the topic list of the local practice collection first: the same subject with the same facts is too close, even when every sentence is new. Keep the first and last sentence left whole.
+- Exactly 10 blanks, starting in sentence 2, on every other word. One-letter words are skipped; names, numbers and hyphenated words are never blanked.
+- The visible prefix is the first half of the word, rounded down.
+- These rules come from a TOEFL-*style* collection, not from ETS. Never describe the passages as official or as real TOEFL questions.
 
 Every blank must fill in the existing fields: `prefix`, `correctAnswer`, `fullWord`, `lemma`, `partOfSpeech`, `wordFamily`, `root`, `linguisticPrefix`, `suffix`, `errorCategory`, `tags`.
 
@@ -288,6 +294,7 @@ Order: summary → Patterns & practice (table, then one drill-accuracy chart) �
 - Waitlist emails are stored in a small table in the existing Postgres database.
 
 - Targeted practice shows one sentence at a time. Checking an item returns only that item’s feedback; final grading uses all five answers. Untouched legacy seed drills are upgraded to the five-item editorial catalog at read time while keeping existing IDs. Custom database content is preserved and a custom drill with fewer than five items is unavailable until completed.
+| 2026-12-23 | The three learner passages are replaced by new originals (*Life on the tidal flats*, *Why songs get stuck in your head*, *Telling time with water*) built from the construction rules in §4: 10 blanks instead of 8, on every other word. The first three stay in the database but are no longer shown | Practice should feel like the TOEFL task without copying or rewording real questions. Still three passages, so the v0.2 scope is unchanged |
 
 ## 11. Open questions
 

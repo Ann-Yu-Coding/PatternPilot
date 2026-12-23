@@ -98,6 +98,126 @@ const explanations: Record<string, { word: string; why: string }> = {
     word: "interpretation",
     why: "“Study and interpretation” pairs two nouns: examining evidence and explaining it.",
   },
+  "set-tidal-flats__b1": {
+    word: "regular",
+    why: "“These regular movements” describes the tide coming and going on a steady schedule.",
+  },
+  "set-tidal-flats__b2": {
+    word: "of",
+    why: "“Movements of water”: “of” links the movement to the thing that moves.",
+  },
+  "set-tidal-flats__b3": {
+    word: "carry",
+    why: "“Movements … carry”: the subject is plural, so the verb stays plain.",
+  },
+  "set-tidal-flats__b4": {
+    word: "into",
+    why: "“Carry nutrients into shallow bays” shows movement from outside to inside.",
+  },
+  "set-tidal-flats__b5": {
+    word: "bays",
+    why: "“Shallow bays”: there is no “a” before it, so it means bays in general and takes -s.",
+  },
+  "set-tidal-flats__b6": {
+    word: "support",
+    why: "“Movements … carry … and support”: both verbs share one plural subject, so both stay plain.",
+  },
+  "set-tidal-flats__b7": {
+    word: "community",
+    why: "“A rich community of small animals” means a group living in the same place.",
+  },
+  "set-tidal-flats__b8": {
+    word: "small",
+    why: "“Small animals” tells you the size of the animals living in the mud.",
+  },
+  "set-tidal-flats__b9": {
+    word: "When",
+    why: "“When the water retreats, birds arrive”: one event sets the time for the other.",
+  },
+  "set-tidal-flats__b10": {
+    word: "water",
+    why: "“The water retreats” refers back to the “movements of water” in the sentence before.",
+  },
+  "set-stuck-songs__b1": {
+    word: "common",
+    why: "“This common experience” points back to something “many people” have had.",
+  },
+  "set-stuck-songs__b2": {
+    word: "usually",
+    why: "“Usually involves” tells you how often, so the verb needs an adverb in -ly.",
+  },
+  "set-stuck-songs__b3": {
+    word: "simple",
+    why: "“A simple melody” describes the noun “melody”, so it needs an adjective.",
+  },
+  "set-stuck-songs__b4": {
+    word: "that",
+    why: "“A melody that listeners have heard”: “that” connects the melody to what we learn about it.",
+  },
+  "set-stuck-songs__b5": {
+    word: "have",
+    why: "“Listeners have heard”: “listeners” is plural, so it takes “have”.",
+  },
+  "set-stuck-songs__b6": {
+    word: "recently",
+    why: "“Have heard recently” tells you when, so it needs an adverb in -ly.",
+  },
+  "set-stuck-songs__b7": {
+    word: "suggest",
+    why: "“Researchers suggest”: the subject is plural, so the verb has no -s.",
+  },
+  "set-stuck-songs__b8": {
+    word: "repeated",
+    why: "“Repeated exposure” means exposure that happens again and again.",
+  },
+  "set-stuck-songs__b9": {
+    word: "and",
+    why: "“Repeated exposure and emotional memories”: “both” later in the sentence tells you two things are joined.",
+  },
+  "set-stuck-songs__b10": {
+    word: "memories",
+    why: "“Emotional memories”: with no “a” or “an” before it, the plural fits; memory becomes memories.",
+  },
+  "set-water-clocks__b1": {
+    word: "containers",
+    why: "“Simple containers”: with no “a” before “simple”, the noun is plural and takes -s.",
+  },
+  "set-water-clocks__b2": {
+    word: "liquid",
+    why: "“Released liquid gradually” names what slowly flowed out: the water in the first sentence.",
+  },
+  "set-water-clocks__b3": {
+    word: "through",
+    why: "“Through a narrow opening” shows the liquid passing from one side to the other.",
+  },
+  "set-water-clocks__b4": {
+    word: "opening",
+    why: "“A narrow opening” needs a noun after the adjective “narrow”: a small hole.",
+  },
+  "set-water-clocks__b5": {
+    word: "carefully",
+    why: "“Carefully placed” tells you how the marks were placed, so it needs an adverb in -ly.",
+  },
+  "set-water-clocks__b6": {
+    word: "markings",
+    why: "“Placed markings showed” needs a plural noun: the lines people read on the container.",
+  },
+  "set-water-clocks__b7": {
+    word: "the",
+    why: "“The passing hours” points to the particular hours being measured.",
+  },
+  "set-water-clocks__b8": {
+    word: "hours",
+    why: "“The passing hours” is what the markings counted; several hours pass, so it takes -s.",
+  },
+  "set-water-clocks__b9": {
+    word: "frequently",
+    why: "“Officials frequently used them” tells you how often, so it needs an adverb in -ly.",
+  },
+  "set-water-clocks__b10": {
+    word: "them",
+    why: "“Used them”: “them” stands for the containers in the sentence before.",
+  },
 };
 
 export function explainPracticeBlank(blank: Blank): string {

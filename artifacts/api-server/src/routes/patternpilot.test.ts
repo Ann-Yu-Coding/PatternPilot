@@ -125,7 +125,7 @@ describe("Postgres question durability", () => {
   it("preserves seed payloads/order and is insert-only on repeated seeding", async () => {
     const { readQuestions, seedQuestions } = await import("../services/question-repository");
     assert.deepEqual(await readQuestions({ ids: practiceSets.map(s => s.id) }), practiceSets);
-    assert.deepEqual(await seedQuestions(practiceSets), { inserted: 0, existing: 3 });
+    assert.deepEqual(await seedQuestions(practiceSets), { inserted: 0, existing: 6 });
     const { pool } = await import("@workspace/db");
     try {
       await pool.query("UPDATE questions SET title = 'Edited title' WHERE public_id = 'set-ecology'");

@@ -84,6 +84,18 @@ const families: Array<Partial<Record<Pos, string>>> = [
     adverb: "suggestively",
   },
   { adjective: "large", adverb: "largely", noun: "largeness" },
+  { adjective: "regular", adverb: "regularly", noun: "regularity" },
+  { noun: "community", adjective: "communal", adverb: "communally" },
+  { adjective: "common", adverb: "commonly" },
+  { adjective: "usual", adverb: "usually" },
+  { adjective: "simple", adverb: "simply", noun: "simplicity", verb: "simplify" },
+  { adjective: "recent", adverb: "recently" },
+  { verb: "repeat", noun: "repetition", adjective: "repetitive" },
+  { noun: "memory", verb: "memorize", adjective: "memorable" },
+  { verb: "contain", noun: "container containment" },
+  { verb: "open", noun: "opening", adjective: "open", adverb: "openly" },
+  { verb: "mark", noun: "marking marker" },
+  { adjective: "frequent", noun: "frequency", adverb: "frequently" },
 ];
 
 function inflections(base: string, pos: string): Set<string> {
@@ -96,6 +108,10 @@ function inflections(base: string, pos: string): Set<string> {
           ? base + "es"
           : base + "s",
     );
+  }
+  if (pos === "verb" && base === "have") {
+    forms.add("has");
+    forms.add("had");
   }
   if (pos === "verb") {
     // Retaining the base and attaching a known verbal ending still signals an

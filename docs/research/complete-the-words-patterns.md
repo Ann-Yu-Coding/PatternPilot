@@ -139,6 +139,6 @@ These are options, not decisions. Record any adopted choice in `docs/product.md`
   - no blanks on *a*, names, numbers or hyphenated words
   - prefix = ⌊n/2⌋
 
-  The current seed passages use 8 blanks; this collection uses 10.
+  **Adopted 2026-12-23** (product.md §4 and §10). The three current passages in `pattern-passages.ts` follow these rules with 10 blanks each; the first three used 8.
 - **Diagnosis copy:** §4's clue column gives concrete signals of the kind §5 of product.md asks for (e.g., "after *These*, look for the plural -s").
 - **Drill selection:** the most frequent targets were function words, plural -s, -ing/-ed and list parallelism.

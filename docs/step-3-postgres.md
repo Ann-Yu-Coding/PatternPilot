@@ -47,9 +47,9 @@ Existing DB UUID question and blank IDs are retained as their public IDs. Legacy
 pnpm --filter @workspace/api-server seed:questions
 ```
 
-On an empty question bank, inserts three published passages and 24 blanks, keeping `set-ecology`, `set-memory`, `set-archaeology`, and every qualified blank ID. Estimated minutes remain 7, 7, and 8. Seeds append after existing records; a fresh bank retains the original UI order.
+On an empty question bank, inserts six published passages and 54 blanks: the original `set-ecology`, `set-memory` and `set-archaeology` (24 blanks, unchanged IDs), then `set-tidal-flats`, `set-stuck-songs` and `set-water-clocks` (30 blanks). A bank that already has the original three gains only the new three. The app shows only the passages in `SEEDED_PASSAGE_ORDER`. Seeds append after existing records; a fresh bank retains the original UI order.
 
-The seed validates source content and commits as one transaction. Repeated runs report `{ inserted: 0, existing: 3 }`; existing titles, answers, and metadata are not overwritten. An existing seed question with missing/extra blank identities is a conflict and rolls back the batch. An advisory transaction lock and unique constraints serialize seed/admin insertion. There is no request-time question seed and no question fallback to memory.
+The seed validates source content and commits as one transaction. Repeated runs report `{ inserted: 0, existing: 6 }`; existing titles, answers, and metadata are not overwritten. An existing seed question with missing/extra blank identities is a conflict and rolls back the batch. An advisory transaction lock and unique constraints serialize seed/admin insertion. There is no request-time question seed and no question fallback to memory.
 
 Admin import is intentionally a copy operation: repeat imports create new unpublished records with new IDs. It is not the idempotent seed. Exported qualified passage tokens and local tokens are both remapped to the new question ID. Invalid rows are counted as skipped; all valid rows commit together, and a database failure rolls the valid batch back and returns 503. Malformed JSON/CSV or invalid request envelopes return 400. CSV retains the existing title/topic/difficulty/passage columns and supports quoted commas, newlines, and escaped quotes. CSV entries remain empty-blank drafts.
 

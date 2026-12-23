@@ -120,6 +120,7 @@ const examples: Array<[string, MissCategory]> = [
   ["interpret", "Word form"],
 ];
 seedPracticeSets
+  .slice(0, 3)
   .flatMap((s) => s.blanks)
   .forEach((b, i) => {
     const [candidate, category] = examples[i];
@@ -143,7 +144,7 @@ seedPracticeSets
     });
   });
 it("seed repair upgrades exact legacy morphology and preserves edited metadata/answers", () => {
-  for (const b of seedPracticeSets.flatMap((s) => s.blanks)) {
+  for (const b of seedPracticeSets.slice(0, 3).flatMap((s) => s.blanks)) {
     const old = { ...b, ...legacy[b.id as keyof typeof legacy] };
     assert.equal(seedMorphologyUpgrade(old, b)?.lemma, b.lemma);
     assert.equal(

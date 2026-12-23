@@ -21,7 +21,7 @@ describe("blank id uniqueness", () => {
 
   it("ensures every blank id across seed sets is unique", () => {
     const ids = allBlankIds();
-    assert.equal(ids.length, 24);
+    assert.equal(ids.length, 54);
     assert.equal(new Set(ids).size, ids.length);
   });
 

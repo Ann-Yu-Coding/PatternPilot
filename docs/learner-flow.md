@@ -70,6 +70,18 @@ The final build includes workspace typechecking. API tests cover all public pass
 - The same fixed five built-in sentences are reused for each category. Untouched old seed drills receive the revised content at read time, retaining stored IDs. Custom content is preserved; custom sets shorter than five require an editorial update before the drill is available. No passage text was rewritten.
 - Annual pricing, accounts/cross-device sync, real payments, email sending and device/screen-reader QA remain outside these steps.
 
+## Current passages: correct answers for manual checks (2026-12-23)
+
+| Practice | Type these missing letters, in order |
+|---|---|
+| 01 Life on the tidal flats | `ular`, `f`, `rry`, `to`, `ys`, `port`, `unity`, `all`, `en`, `ter` |
+| 02 Why songs get stuck in your head | `mon`, `ally`, `ple`, `at`, `ve`, `ntly`, `gest`, `ated`, `nd`, `ries` |
+| 03 Telling time with water | `iners`, `uid`, `ough`, `ning`, `fully`, `ings`, `he`, `urs`, `ently`, `em` |
+
+For a **Word form** pattern across two passages: in 01 type `unal` for *community*, and in 02 type `ply` for *simple*.
+
+> The checks below use the first three passages. They still apply to the grading rules, but the app no longer shows those passages.
+
 ## Actual-answer diagnosis: exact browser checks
 
 Restart the API after building this change. Run `pnpm --filter @workspace/api-server seed:questions` with your development `DATABASE_URL` first: it repairs exact untouched original metadata only. Admin-edited metadata is not overwritten. The test run used the isolated database only.

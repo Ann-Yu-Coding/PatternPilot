@@ -50,7 +50,7 @@ pnpm --filter @workspace/db migrate
 pnpm --filter @workspace/api-server seed:questions
 ```
 
-The first seed prints `{ inserted: 3, existing: 0 }`. Both commands are safe to repeat: a second seed prints `{ inserted: 0, existing: 3 }` and doesn't overwrite anything.
+The first seed prints `{ inserted: 6, existing: 0 }`. Both commands are safe to repeat: a second seed prints `{ inserted: 0, existing: 6 }` and doesn't overwrite anything.
 
 ### 4. Start the API (terminal 1)
 
@@ -74,7 +74,7 @@ PORT=5173 BASE_PATH=/ API_PROXY_TARGET=http://127.0.0.1:5059 pnpm --filter @work
 
 ### 6. Open the app
 
-Open **http://localhost:5173/practice**. You should see "Complete each word with the missing letters." with Practice 01, *How forests communicate*.
+Open **http://localhost:5173/practice**. You should see "Complete each word with the missing letters." with Practice 01, *Life on the tidal flats*.
 
 Other pages:
 
@@ -193,7 +193,7 @@ Dockerfile, render.yaml  Production image and Render deployment (see docs/deploy
 
 Where to look first:
 
-- Passage content: `artifacts/api-server/src/data/practice-question-seed.ts`
+- Current passages: `artifacts/api-server/src/data/pattern-passages.ts` (the first three, no longer shown, are in `practice-question-seed.ts`)
 - Answer classification (§5 rules): `artifacts/api-server/src/services/`
 - Free limit, price and passage order: `artifacts/patternpilot/src/lib/product-config.ts`
 

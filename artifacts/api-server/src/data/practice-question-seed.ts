@@ -4,6 +4,7 @@ import {
   type Blank,
   type PracticeSet,
 } from "./patternpilot";
+import { patternPassages } from "./pattern-passages";
 
 const blank = (
   setId: string,
@@ -37,6 +38,9 @@ const blank = (
 const t = (setId: string, localKey: string) =>
   blankToken(makeBlankId(setId, localKey));
 
+// The first three passages (8 blanks) stay in the bank so existing databases and
+// learner history keep working. The app shows only the passages named in
+// SEEDED_PASSAGE_ORDER, which are now the three patternPassages.
 export const seedPracticeSets: PracticeSet[] = [
   {
     id: "set-ecology",
@@ -489,4 +493,5 @@ export const seedPracticeSets: PracticeSet[] = [
       ),
     ],
   },
+  ...patternPassages,
 ];

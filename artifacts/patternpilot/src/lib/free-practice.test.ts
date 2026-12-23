@@ -15,14 +15,14 @@ const a = (id: string, passageId: string): Attempt => ({
 it("counts unique completed passages, keeps retries free and follows seeded order", () => {
   let h = emptyHistory();
   assert.equal(remainingFree(h), 2);
-  assert.equal(nextPassageId(h), "set-ecology");
-  h = recordAttempt(h, a("1", "set-memory"));
-  assert.equal(nextPassageId(h), "set-ecology");
-  h = recordAttempt(h, a("2", "set-memory"));
+  assert.equal(nextPassageId(h), "set-tidal-flats");
+  h = recordAttempt(h, a("1", "set-stuck-songs"));
+  assert.equal(nextPassageId(h), "set-tidal-flats");
+  h = recordAttempt(h, a("2", "set-stuck-songs"));
   assert.equal(remainingFree(h), 1);
-  h = recordAttempt(h, a("3", "set-ecology"));
+  h = recordAttempt(h, a("3", "set-tidal-flats"));
   assert.equal(remainingFree(h), 0);
-  assert.equal(canOpenPassage(h, "set-memory"), true);
-  assert.equal(canOpenPassage(h, "set-archaeology"), false);
-  assert.equal(nextPassageId(h), "set-archaeology");
+  assert.equal(canOpenPassage(h, "set-stuck-songs"), true);
+  assert.equal(canOpenPassage(h, "set-water-clocks"), false);
+  assert.equal(nextPassageId(h), "set-water-clocks");
 });

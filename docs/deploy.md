@@ -28,7 +28,7 @@ Rollback changes the code, not the database. If the bad deploy included a databa
 
 ## Read logs
 
-Render dashboard → `patternpilot` → **Logs**. You can search and filter by time. Pre-deploy (migration and seed) output is in **Events** → the deploy → its log. A healthy start logs `Server listening`; a seed line looks like `{ inserted: 0, existing: 3 }`.
+Render dashboard → `patternpilot` → **Logs**. You can search and filter by time. Pre-deploy (migration and seed) output is in **Events** → the deploy → its log. A healthy start logs `Server listening`; a seed line looks like `{ inserted: 0, existing: 6 }`.
 
 ## Back up the database
 
