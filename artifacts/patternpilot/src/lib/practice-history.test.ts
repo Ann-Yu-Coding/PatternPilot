@@ -44,7 +44,8 @@ it("finds a repeated category within one passage", () => {
     totalMisses: 2,
     passages: 1,
     possible: false,
-    evidence: "2 similar misses across 1 passage",
+    scope: "this-passage",
+    evidence: "You missed this twice in this passage",
     missed: ["a-0", "a-1"],
   });
 });
@@ -187,4 +188,27 @@ it("drills use the newest active misses in the category, or the cleared ones on 
   assert.deepEqual(missedBlankIds(h, "Word form"), ["b-0", "a-1"]);
   h = recordAttempt(h, attempt("3", "c", 30, ["Word form"]));
   assert.deepEqual(missedBlankIds(h, "Word form"), ["c-0"]);
+});
+it("says whether misses came from this passage, an earlier one or several", () => {
+  const attempt = (id: string, misses: number, passageId = id): Attempt => ({
+    id,
+    passageId,
+    title: id,
+    timestamp: Number(id),
+    score: 9 - misses,
+    total: 10,
+    elapsed: 20,
+    misses: Array.from({ length: misses }, (_, i) => ({
+      blankId: `${id}-${i}`,
+      errorCategory: "Spelling",
+      passageId,
+      timestamp: Number(id),
+    })),
+  });
+  let h = recordAttempt(emptyHistory(), attempt("1", 3));
+  assert.equal(findPatterns(h, "1")[0].evidence, "You missed this 3 times in this passage");
+  h = recordAttempt(h, attempt("2", 0));
+  assert.equal(findPatterns(h, "2")[0].evidence, "You missed this 3 times in an earlier passage");
+  h = recordAttempt(h, attempt("3", 1));
+  assert.equal(findPatterns(h, "3")[0].evidence, "4 similar misses across 2 passages");
 });

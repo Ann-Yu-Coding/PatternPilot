@@ -10,7 +10,13 @@ export type Attempt = {
   passageId: string;
   title: string;
   topic?: string;
-  review?: { set: PracticeSet; result: PracticeResult; elapsed: number };
+  review?: {
+    set: PracticeSet;
+    result: PracticeResult;
+    elapsed: number;
+    /** The learner paused, so `elapsed` is clock time, not their full time. */
+    paused?: boolean;
+  };
   timestamp: number;
   score: number;
   total: number;
@@ -97,15 +103,25 @@ export function missCategory(item: {
 }): string | null {
   return item.missCategory ?? null;
 }
+/** Where the misses behind a pattern happened, seen from the open results. */
+export type PatternScope = "this-passage" | "earlier-passage" | "several";
 export type Pattern = {
   category: string;
   count: number;
   totalMisses: number;
   passages: number;
   possible: boolean;
+  scope: PatternScope;
   evidence: string;
   missed: string[];
 };
+const times = (count: number) =>
+  count === 1 ? "once" : count === 2 ? "twice" : `${count} times`;
+function patternEvidence(count: number, passages: number, scope: PatternScope) {
+  if (scope === "several")
+    return `${count} similar misses across ${passages} passages`;
+  return `You missed this ${times(count)} in ${scope === "this-passage" ? "this" : "an earlier"} passage`;
+}
 export function findPatterns(history: History, currentId?: string): Pattern[] {
   const window = latestPassages(history).slice(0, 5);
   const current = currentId
@@ -141,15 +157,24 @@ export function findPatterns(history: History, currentId?: string): Pattern[] {
   );
   const qualifying = ranked.filter(([, g]) => g.count >= 2).slice(0, 2);
   const chosen = qualifying.length ? qualifying : ranked.slice(0, 1);
-  return chosen.map(([category, g]) => ({
-    category,
-    count: g.count,
-    totalMisses,
-    passages: g.passages.size,
-    possible: !qualifying.length,
-    evidence: `${g.count} similar ${g.count === 1 ? "miss" : "misses"} across ${g.passages.size} ${g.passages.size === 1 ? "passage" : "passages"}`,
-    missed: missedBlankIds(history, category),
-  }));
+  return chosen.map(([category, g]) => {
+    const scope: PatternScope =
+      g.passages.size > 1
+        ? "several"
+        : g.passages.has(current.passageId)
+          ? "this-passage"
+          : "earlier-passage";
+    return {
+      category,
+      count: g.count,
+      totalMisses,
+      passages: g.passages.size,
+      possible: !qualifying.length,
+      scope,
+      evidence: patternEvidence(g.count, g.passages.size, scope),
+      missed: missedBlankIds(history, category),
+    };
+  });
 }
 // Compatibility helper for summaries that have room for only the first pattern.
 export function findPattern(

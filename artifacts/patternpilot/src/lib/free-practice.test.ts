@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import { emptyHistory, recordAttempt, type Attempt } from "./practice-history";
+import { PASSAGE_GROUPS, SEEDED_PASSAGE_ORDER } from "./product-config";
 import { remainingFree, canOpenPassage, nextPassageId } from "./free-practice";
 const a = (id: string, passageId: string): Attempt => ({
   id,
@@ -25,4 +26,10 @@ it("counts unique completed passages, keeps retries free and follows seeded orde
   assert.equal(canOpenPassage(h, "set-stuck-songs"), true);
   assert.equal(canOpenPassage(h, "set-salt"), false);
   assert.equal(nextPassageId(h), "set-salt");
+});
+it("puts every learner-facing passage in exactly one menu group", () => {
+  assert.deepEqual(
+    PASSAGE_GROUPS.flatMap((group) => group.ids).sort(),
+    [...SEEDED_PASSAGE_ORDER].sort(),
+  );
 });

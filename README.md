@@ -74,7 +74,7 @@ PORT=5173 BASE_PATH=/ API_PROXY_TARGET=http://127.0.0.1:5059 pnpm --filter @work
 
 ### 6. Open the app
 
-Open **http://localhost:5173/practice**. You should see "Complete each word with the missing letters." with Practice 01, *Life on the tidal flats*.
+Open **http://localhost:5173/practice**. You should see "Complete each word with the missing letters." with *Life on the tidal flats* under the topic **Earth and climate**.
 
 Other pages:
 

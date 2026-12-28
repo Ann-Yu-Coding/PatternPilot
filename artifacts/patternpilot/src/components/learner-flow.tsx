@@ -12,24 +12,35 @@ import type {
   ResultItem,
 } from "@workspace/api-client-react";
 import { PracticePicker } from "./practice-picker";
+import { ClockNote, PracticeTimer } from "./practice-timer";
 import { NextPassage } from "./next-passage";
-import { canOpenPassage, nextPassageId } from "../lib/free-practice";
-import { SEEDED_PASSAGE_ORDER } from "../lib/product-config";
+import { canOpenPassage, nextPassageId, remainingFree } from "../lib/free-practice";
+import { SEEDED_PASSAGE_ORDER, passageGroup } from "../lib/product-config";
+import {
+  CLOCK_SECONDS,
+  pauseClock,
+  restartClock,
+  resumeClock,
+  secondsLeft,
+  secondsOnClock,
+  startClock,
+  undoRestart,
+} from "../lib/practice-clock";
 import { PatternCard } from "./pattern-card";
 import { readHistory, saveHistory } from "../lib/history-storage";
 import {
   recordAttempt,
   findPatterns,
-  latestPassages,
   missCategory,
   drillForCategory,
+  type Attempt,
 } from "../lib/practice-history";
 import { InlineBlank } from "./inline-blank";
 import { timeLabel, wordChange } from "../lib/learner-review";
 import "../practice.css";
 
 const REVIEW_KEY = "pp-learner-review";
-type Review = { set: PracticeSet; result: PracticeResult; elapsed: number };
+type Review = NonNullable<Attempt["review"]>;
 function storedReview(): Review | null {
   try {
     const attemptId = new URLSearchParams(window.location.search).get("attempt");
@@ -47,33 +58,6 @@ function storedReview(): Review | null {
   } catch {
     return null;
   }
-}
-
-function Ring({
-  fraction,
-  children,
-  label,
-}: {
-  fraction: number;
-  children?: React.ReactNode;
-  label: string;
-}) {
-  return (
-    <span className="learner-ring" role="img" aria-label={label}>
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle className="ring-track" cx="50" cy="50" r="43" />
-        <circle
-          className="ring-value"
-          cx="50"
-          cy="50"
-          r="43"
-          pathLength="100"
-          strokeDasharray={`${Math.min(1, Math.max(0, fraction)) * 100} 100`}
-        />
-      </svg>
-      {children && <span className="ring-label">{children}</span>}
-    </span>
-  );
 }
 
 function MarkedWord({
@@ -285,16 +269,10 @@ export function LearnerFlow() {
     () => review?.set.id || null,
   );
   const [history, setHistory] = useState(readHistory);
-  const scores = Object.fromEntries(
-    latestPassages(history).map((a) => [
-      a.passageId,
-      Math.round((a.score / Math.max(1, a.total)) * 100),
-    ]),
-  );
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [elapsed, setElapsed] = useState(0);
+  const [clock, setClock] = useState(() => startClock(Date.now()));
+  const [left, setLeft] = useState(CLOCK_SECONDS);
   const [attempt, setAttempt] = useState(0);
-  const startedAt = useRef(Date.now());
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const resultsRef = useRef<HTMLElement | null>(null);
   const sessionId = useRef<string | null>(null);
@@ -311,7 +289,7 @@ export function LearnerFlow() {
     : [];
   const result = review?.result;
   const busy = start.isPending || submit.isPending;
-  const remaining = Math.max(0, 180 - elapsed);
+  const paused = clock.runningSince === null;
   const mistakes = result?.items.filter((item) => !item.isCorrect).length || 0;
   const patterns = result ? findPatterns(history, result.sessionId) : [];
   useEffect(() => {
@@ -325,15 +303,17 @@ export function LearnerFlow() {
   }, []);
 
   useEffect(() => {
-    if (!current || review) return;
-    startedAt.current = Date.now();
-    setElapsed(0);
-    const timer = window.setInterval(
-      () => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
+    if (current && !review) setClock(startClock(Date.now()));
   }, [current?.id, attempt, !!review]);
+
+  useEffect(() => {
+    const show = () => setLeft(secondsLeft(clock, Date.now()));
+    show();
+    if (paused || review) return;
+    // Checked more often than once a second so no second is skipped.
+    const timer = window.setInterval(show, 250);
+    return () => window.clearInterval(timer);
+  }, [clock, !!review]);
 
   useEffect(() => {
     if (!review) return;
@@ -357,7 +337,6 @@ export function LearnerFlow() {
     setReview(null);
     setSelectedId(id || null);
     setAnswers({});
-    setElapsed(0);
     setAttempt((value) => value + 1);
     sessionId.current = null;
     start.reset();
@@ -382,7 +361,7 @@ export function LearnerFlow() {
     if (!current || submitting.current || review) return;
     if (!canOpenPassage(readHistory(),current.id)) { navigate("/unlock"); return; }
     submitting.current = true;
-    const seconds = Math.floor((Date.now() - startedAt.current) / 1000);
+    const seconds = secondsOnClock(clock, Date.now());
     const finish = (id: string) =>
       submit.mutate(
         {
@@ -400,6 +379,7 @@ export function LearnerFlow() {
               set: current,
               result: nextResult,
               elapsed: seconds,
+              paused: clock.hasPaused,
             };
             try {
               sessionStorage.setItem(REVIEW_KEY, JSON.stringify(nextReview));
@@ -554,8 +534,10 @@ export function LearnerFlow() {
                     {result.score} / {result.total} <span>correct</span>
                   </h2>
                   <p>
-                    {mistakes} {mistakes === 1 ? "mistake" : "mistakes"} · Time
-                    taken {timeLabel(review.elapsed)}
+                    {mistakes} {mistakes === 1 ? "mistake" : "mistakes"} ·{" "}
+                    {review.paused
+                      ? `${timeLabel(review.elapsed)} on the clock`
+                      : `Time taken ${timeLabel(review.elapsed)}`}
                   </p>
                 </div>
                 {patterns.length ? (
@@ -588,39 +570,47 @@ export function LearnerFlow() {
               className="learner-passage-section"
             >
               <div className={`learner-meta ${result ? "is-review" : ""}`}>
-                <div>
-                  {sets.length > 1 && !result ? (
-                    <PracticePicker
-                      sets={sets}
-                      selectedId={current.id}
-                      scores={scores}
-                      disabled={busy}
-                      onSelect={reset}
-                    />
-                  ) : (
-                    <span>
-                      Practice{" "}
-                      {String(
-                        Math.max(
-                          0,
-                          sets.findIndex((set) => set.id === current.id),
-                        ) + 1,
-                      ).padStart(2, "0")}
-                    </span>
-                  )}
-                  <span className="learner-meta-topic">{current.topic}</span>
-                </div>
+                {sets.length > 1 && !result ? (
+                  <PracticePicker
+                    sets={sets}
+                    selectedId={current.id}
+                    freeLeft={remainingFree(history)}
+                    disabled={busy}
+                    onSelect={reset}
+                  />
+                ) : (
+                  <span>{passageGroup(current.id) ?? current.topic}</span>
+                )}
                 {!result && (
-                  <div
-                    className="learner-timer"
-                    role="timer"
-                    aria-label={`${timeLabel(remaining)} remaining`}
-                  >
-                    <Ring fraction={remaining / 180} label="Time remaining" />
-                    <strong>{timeLabel(remaining)}</strong>
-                  </div>
+                  <PracticeTimer
+                    left={left}
+                    paused={paused}
+                    disabled={busy}
+                    onToggle={() =>
+                      setClock((value) =>
+                        (paused ? resumeClock : pauseClock)(value, Date.now()),
+                      )
+                    }
+                    onRestart={() =>
+                      setClock((value) => restartClock(value, Date.now()))
+                    }
+                  />
                 )}
               </div>
+              {!result && (
+                <ClockNote
+                  left={left}
+                  paused={paused}
+                  canUndo={!!clock.undo}
+                  disabled={busy}
+                  onResume={() =>
+                    setClock((value) => resumeClock(value, Date.now()))
+                  }
+                  onUndo={() =>
+                    setClock((value) => undoRestart(value, Date.now()))
+                  }
+                />
+              )}
               <h2 id="passage-title">{current.title}</h2>
               {result && (
                 <div className="learner-legend">

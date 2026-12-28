@@ -8,6 +8,11 @@ import {
   drillForCategory,
   type Pattern,
 } from "../lib/practice-history";
+const kicker: Record<Pattern["scope"], string> = {
+  "this-passage": "Pattern in this passage",
+  "earlier-passage": "Pattern in an earlier passage",
+  several: "Pattern across recent passages",
+};
 export function PatternCard({
   pattern,
   sessionId,
@@ -37,7 +42,7 @@ export function PatternCard({
         <p className="learner-pattern-kicker">
           {pattern.possible
             ? "Possible pattern"
-            : "Pattern across recent passages"}
+            : kicker[pattern.scope]}
         </p>
         <h2 id={`pattern-${key}`}>{pattern.category}</h2>
         <p className="pattern-evidence">{pattern.evidence}.</p>

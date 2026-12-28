@@ -114,7 +114,7 @@ Check the rules in the order shown. The first match wins.
 - Expose only **Possible pattern** and **Pattern** in v0.2. Do not introduce separate recent or long-term pattern labels. Continue storing passage id, category and timestamp so longer-term persistence can be derived later; the current detection window remains the last five completed distinct passages, using each passage’s latest attempt.
 - Patterns are found **across passages, not just within one passage**. Keep a history of every miss (category, passage, date). For v0.2 there are no accounts, so store it in the browser (`localStorage`); move it to the server when accounts arrive.
 - Only the **latest attempt for each distinct passage** contributes evidence. Retries replace that passage’s previous evidence; all attempts remain in Progress history. Use the five most recently attempted distinct passages. Rank by miss count descending, then latest occurrence descending. Show up to two qualifying cards stacked vertically.
-- A **pattern** is a category with **2 or more misses across the learner's last 5 passages**, without recency weighting. The card shows the evidence, e.g. *"3 similar misses · across 2 passages"*.
+- A **pattern** is a category with **2 or more misses across the learner's last 5 passages**, without recency weighting. The card shows the evidence, e.g. *"3 similar misses across 2 passages"*. When every miss comes from one passage, the card says so instead: *"Pattern in this passage"* and *"You missed this twice in this passage."* (or *"in an earlier passage"*).
 - **Possible pattern:** if no category reaches 2 misses but this passage has at least one mistake, show the category of that mistake as a *possible* pattern (if several, the one seen most often in history, then the most recent). It still offers the targeted drill, framed as a check: *"Check with 5 sentences · if you get them all, we drop it."* Only 5/5 clears that category’s misses currently contributing to the recent window. Non-perfect results do not clear evidence. Older excluded attempts and unrelated categories remain intact.
 - **No mistakes:** no pattern card. Say “Nice work — no repeated pattern showed up here.” followed by “Try one more passage to check for smaller gaps that didn’t appear in this one.” The primary CTA is **Check another passage →**, using the existing next-passage/free-limit routing.
 - Show at most **1–2 patterns per session**, most frequent first. The goal is one clear next step, not a report.
@@ -153,7 +153,7 @@ Check the rules in the order shown. The first match wins.
 1. **Reading comes first.** Passages and example sentences use the serif font. Everything around them stays small and quiet.
 2. **One green.** Green is the brand color and the only action color. Orange is used only for mistakes.
 3. **Never rely on color alone.** Correct answers get a check mark or underline. Mistakes are crossed out. Both still read in grayscale.
-4. **Mostly flat.** Use lines instead of boxes. Depth comes only from a soft bottom edge on buttons, the timer and the pattern card. No gradients, no generic "AI SaaS" styling.
+4. **Mostly flat.** Use lines instead of boxes. Depth comes only from a soft bottom edge on buttons and the pattern card. No gradients, no generic "AI SaaS" styling.
 
 ### Tokens
 | Token | Value | Use |
@@ -166,12 +166,12 @@ Check the rules in the order shown. The first match wins.
 | Line | `#E3E4E0` | Dividers |
 | Green | `#2E6B55` (dark `#23513F`, edge `#1F4D3C`) | Brand, primary buttons, active states |
 | Green line | `#3B7A63` | Underlines for filled or correct words |
-| Mint | `#EAF4EE` (border `#CFE3D8`, edge `#B9D8C7`) | Pattern card, timer |
+| Mint | `#EAF4EE` (border `#CFE3D8`, edge `#B9D8C7`) | Pattern card, clock notes |
 | Green tint | `#E3EFE9` | Current word highlight, retry button, pattern tag |
 | Mistake | `#C2410C` (background `#FBEDE5`) | Wrong letters, mistake highlight |
 
 - **Fonts:** four roles (see §10, 2026-11-11). **Playpen Sans** (hand) for all UI, labels, buttons and body text, never below 14px; **Short Stack** (script) for page and card titles and big figures; **Courier Prime** (type) for capitalised kickers, tags and table headers at 13px; **Source Serif 4** only for the question itself (passages, drill sentences, answer words).
-- **Radius:** buttons 10px · tags 4px · highlights 6px · pattern card 22px · timer fully rounded.
+- **Radius:** buttons 10px · tags 4px · highlights 6px · pattern card 22px.
 - **Depth:** a 3px darker bottom border (4px on the pattern card). The pattern card may add one soft green shadow.
 - **Type scale (desktop):** wordmark 20 · nav tabs 14 · page heading 34 (line-height 1.3) · passage title 24 · **passage 22 serif, line-height 1.8** · subheading 16 · meta 13 · timer 18 · buttons 15 · small hints 12. Nothing below 12px.
 - **Spacing:** 8px grid. Content column **825px** wide on desktop (about 75 characters per line). Vertical gaps between blocks 12–24px; heading block (label → heading → subheading) has a little more air (12px / 10px).
@@ -180,19 +180,19 @@ Check the rules in the order shown. The first match wins.
 ### Components
 - **Top nav:** lowercase `patternpilot` wordmark · *Practice* / *Progress* tabs (active tab has a 3px green underline) · account avatar.
 - **Buttons:** Primary = green fill with white text. Secondary = white fill with a gray border. Retry = green tint with dark-green text and a rotate-back icon (Lucide `rotate-ccw`). All three have a 3px bottom edge.
-- **Timer:** mint pill with a ring countdown and bold numbers. **Default 3:00.** The ring shrinks as time runs out.
+- **Practice clock:** bold numbers with two square buttons, pause and restart. **Default 3:00**, no ring. Pausing keeps the passage visible and editable. Restart returns to 3:00, keeps the answers and offers **Undo**. At 0:00 learners can finish at their own pace or restart. One mint line under the clock explains each state.
 - **Word blanks:**
   - Empty: a gray short line under each missing letter.
   - Typing: the current word gets a green-tint background. Typed letters have a green underline **below** the letter, never through it. Show a caret.
   - Filled: the whole word gets a green underline.
-- **Practice picker:** never use the browser's native `<select>` menu. The trigger is plain text *"Practice 01"* with a chevron; when open it gets a green-tint background. The menu is a white card (12px radius, 1px border, 3px bottom edge, soft shadow), about 340px wide. Each row is at least 44px tall and shows: number (`01`), passage title, topic · time, and on the right the status: a green check for the current practice, the last accuracy for finished ones (e.g. **75%** in bold with a small *"correct"* below it); practices not started yet show nothing on the right (no "New" tag). The selected row has a green-tint background. See `docs/design/05-practice-picker.png`.
+- **Practice menu:** never use the browser's native `<select>` menu. The button shows the current topic (e.g. *History*), not a passage number. Passages are grouped under 8 topics (`PASSAGE_GROUPS` in `product-config.ts`; every new passage must be added to one). On a computer it opens a panel: topics on the left, that topic's passages on the right. On a phone it fills the screen and one topic unfolds at a time. The top line shows how many free passages are left. Rows are at least 44px tall. **No finished counts, checks or scores**, because passages are meant to be redone. `docs/design/05-practice-picker.png` shows the earlier design.
 - **Pattern tags:** 4px radius. Tint `#E3EFE9` for the learner's main pattern, neutral gray for other types.
 
 ### Screens
 **1. Passage (practice)**
 - Label `READING / COMPLETE THE WORDS`.
 - Heading: *"Complete each word with the missing letters."* Subheading: *"A little practice. A clearer pattern."*
-- Meta row: `Practice 01 | Environmental science` on the left, timer on the right.
+- Meta row: the topic menu on the left, the practice clock on the right.
 - Passage title, then the serif passage with the blanks.
 - Bottom: one row directly under the passage, right-aligned: the hint *"Tab to move between words"*, then the **Check answers** button. No word counter, no *"You can check with blanks left"* text and no footer.
 
@@ -212,7 +212,7 @@ Check the rules in the order shown. The first match wins.
 
 **3. Targeted drill (phone reference)**
 - Close button, segmented progress (5 steps), `3/5`.
-- `WORD FORM PRACTICE` label, the serif sentence, and inline feedback (✓ *Correct* plus an explanation) separated by a thin line. Full-width green **Next** button.
+- `WORD FORM PRACTICE` label, the serif sentence, and inline feedback (✓ *Correct* plus an explanation) separated by a thin line. Full-width button **directly under the sentence or feedback**, not at the bottom of the screen, so it stays near the phone keyboard.
 
 **4. Progress** (see `docs/design/08-progress.png`)
 Order: summary → Patterns & practice (table, then one drill-accuracy chart) → Passages. Calm and editorial: section headings with thin rules, no KPI cards, no passage chart. Never TOEFL-scaled. Passage figures use the **latest attempt per distinct passage**, as in pattern detection.
@@ -291,10 +291,10 @@ Order: summary → Patterns & practice (table, then one drill-accuracy chart) �
 
 - Admin access requires the API-only ADMIN_SECRET through a Bearer header. The editor prompts before loading data, keeps the secret only in memory and clears its isolated query cache on lock or navigation.
 
-- The 3:00 timer is advisory: at zero, learners can still finish and submit. Results show actual elapsed time, which can exceed three minutes.
+- The 3:00 timer is advisory: at zero, learners can still finish and submit. Results show the time the clock ran, across restarts, which can exceed three minutes. If the learner paused, it reads "2:10 on the clock" instead of "Time taken 2:10".
 - Pattern evidence now uses the latest attempt from each of the last five distinct passages. Both repeated and possible patterns offer a category-specific drill; a 5/5 drill clears only that category’s misses contributing to the current five-passage window. All attempts remain visible in Progress. The next-passage card now routes to the next unfinished seeded passage or to the waitlist offer after two unique completions.
 - The first two screens reuse the current scoring response. All 24 original blanks now have server-side editorial explanations, shown under Why this answer for correct and incorrect responses alike. Type displays missCategory on wrong answers and is empty on correct answers. Exact-answer scoring remains unchanged. Browser pattern aggregation uses the server’s ordered §5 `missCategory` classification of the actual submitted suffix. Tags matching either displayed Pattern or Possible pattern card are green; other mistake tags are grey. errorCategory remains internal data for drills and coverage. Existing localStorage records are not migrated. Each built-in drill has five items; no answer metadata is added to public passage responses.
-- The practice picker uses the latest saved accuracy in this browser. Switching passages starts a fresh attempt; cross-device history is outside this change.
+- Switching passages starts a fresh attempt; cross-device history is outside this change.
 
 ### Decisions confirmed during implementation
 
@@ -308,6 +308,9 @@ Order: summary → Patterns & practice (table, then one drill-accuracy chart) �
 | 2026-12-28 | Every blank must have a single answer that grammar and logic can give. *Telling time with water* is no longer shown, because "used th__" allowed both *them* and *this* | Learners shouldn't lose points for a reasonable answer |
 | 2026-12-28 | Exception to the single-answer rule: a blank the collection uses in the same way stays | Practice should match the real task; only ambiguity caused by our own writing needs fixing |
 | 2026-12-28 | Drills are built from the learner's actual missed blanks instead of five fixed sentences per category | A missed adverb used to get noun practice, and a missed plural got verb practice |
+| 2026-12-28 | The practice menu groups passages by 8 topics and shows no finished counts or scores | A list of 32 is too long to scan, and learners redo passages many times |
+| 2026-12-28 | Learners can pause or restart the practice clock. The passage stays visible while paused, and paused time is left out of the results | Practice without pressure; the clock is a guide, not a test condition |
+| 2026-12-28 | The pattern card names one passage when every miss came from it, and the drill button sits directly under the sentence | "Across recent passages" was wrong after one passage; the gap above the button was too large on a phone |
 
 ## 11. Open questions
 
