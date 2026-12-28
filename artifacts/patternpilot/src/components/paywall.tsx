@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Check } from "lucide-react";
 import { LearnerShell } from "./learner-shell";
 import { readHistory } from "../lib/history-storage";
+import { typeLabel } from "../lib/mistake-types";
 import { latestPassages, findPatterns } from "../lib/practice-history";
 import { FREE_PASSAGE_LIMIT, MONTHLY_PRICE_USD } from "../lib/product-config";
 export function Paywall() {
@@ -30,7 +31,7 @@ export function Paywall() {
             <strong>
               {score} / {total} correct
               {patterns.length
-                ? ` · ${patterns[0].possible ? "Possible pattern" : "Pattern"}: ${patterns[0].category}`
+                ? ` · ${patterns[0].possible ? "Possible pattern" : "Pattern"}: ${typeLabel(patterns[0].category)}`
                 : ""}
             </strong>
           </div>
