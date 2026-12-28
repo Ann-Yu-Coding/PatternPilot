@@ -19,3 +19,4 @@
 
 export * from "./patternpilot";
 export * from "./waitlist";
+export * from "./price-interest";

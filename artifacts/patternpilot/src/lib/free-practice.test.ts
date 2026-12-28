@@ -27,6 +27,13 @@ it("counts unique completed passages, keeps retries free and follows seeded orde
   assert.equal(canOpenPassage(h, "set-salt"), false);
   assert.equal(nextPassageId(h), "set-salt");
 });
+it("opens every passage after joining the waitlist", () => {
+  let h = recordAttempt(emptyHistory(), a("1", "set-tidal-flats"));
+  h = recordAttempt(h, a("2", "set-stuck-songs"));
+  assert.equal(canOpenPassage(h, "set-salt", false), false);
+  assert.equal(canOpenPassage(h, "set-salt", true), true);
+  assert.equal(remainingFree(h, true), Infinity);
+});
 it("puts every learner-facing passage in exactly one menu group", () => {
   assert.deepEqual(
     PASSAGE_GROUPS.flatMap((group) => group.ids).sort(),

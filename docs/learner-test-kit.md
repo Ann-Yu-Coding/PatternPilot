@@ -19,7 +19,7 @@ Goal, from [product.md](product.md) §3: **5 real TOEFL learners** try the loop 
 **2. Why songs get stuck in your head** (Psychology)
 > Many people have had a short piece of music repeat in their minds for hours. This com**mon** experience usu**ally** involves a sim**ple** melody th**at** listeners ha**ve** heard rece**ntly**. Researchers sug**gest** that repe**ated** exposure a**nd** emotional memo**ries** can both trigger the effect. The tune often returns when the mind is wandering, for example during a walk or a routine task. For most people, the experience is harmless and fades without any effort.
 
-Testers see passages 1 and 2 for free unless they pick another from the menu. The rest sit behind the free limit.
+Testers see passages 1 and 2 for free unless they pick another from the menu. The rest open for free when they leave an email after the price button.
 
 All other passages, with answers: [passages-with-answers.md](passages-with-answers.md).
 
@@ -61,7 +61,7 @@ Places to try: TOEFL study groups, university language exchanges, and learner co
 > 1. Open the link in Chrome or Safari, not inside a chat app. Use the same phone or computer the whole time.
 > 2. Type only the missing letters. Please don't look words up. It's fine to leave a blank empty.
 > 3. Read your results, then do the 5-sentence practice it suggests.
-> 4. Do the second passage. You'll then see a page about full access. You can stop there, and you don't need to join the waitlist.
+> 4. Do the second passage. You'll then see a page about full access. You can stop there. You won't be asked to pay.
 > 5. Answer the short form.
 
 ## Feedback form

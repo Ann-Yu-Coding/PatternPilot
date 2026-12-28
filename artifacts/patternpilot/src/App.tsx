@@ -13,6 +13,7 @@ import NotFound from "@/pages/not-found";
 import { Paywall, Waitlist } from "@/components/paywall";
 import { ProgressPage } from "@/components/progress-page";
 import { AdminAccess } from "@/components/admin-access";
+import { AdminWaitlist } from "@/components/admin-waitlist";
 import { LearnerFlow } from "@/components/learner-flow";
 
 const queryClient = new QueryClient();
@@ -89,7 +90,7 @@ function AdminQuestionEditor({ secret }: { secret: string }) {
 
 function Router() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={Landing} /><Route path="/practice" component={Practice} /><Route path="/results" component={Results} /><Route path="/training" component={Training} /><Route path="/unlock" component={Unlock} /><Route path="/waitlist" component={Waitlist} /><Route path="/dashboard" component={Dashboard} /><Route path="/library" component={Library} /><Route path="/login" component={Login} /><Route path="/admin/questions" component={AdminQuestions} /><Route component={NotFound} /></Switch></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={Landing} /><Route path="/practice" component={Practice} /><Route path="/results" component={Results} /><Route path="/training" component={Training} /><Route path="/unlock" component={Unlock} /><Route path="/waitlist" component={Waitlist} /><Route path="/dashboard" component={Dashboard} /><Route path="/library" component={Library} /><Route path="/login" component={Login} /><Route path="/admin/waitlist" component={AdminWaitlist} /><Route path="/admin/questions" component={AdminQuestions} /><Route component={NotFound} /></Switch></ErrorBoundary>;
 }
 
 function AppContent() {

@@ -1,3 +1,4 @@
+import { desc } from "drizzle-orm";
 import { Router } from "express";
 import { db, waitlistTable } from "@workspace/db";
 const router = Router();
@@ -13,6 +14,16 @@ router.post("/waitlist", async (req, res) => {
   try {
     await db.insert(waitlistTable).values({ email }).onConflictDoNothing();
     res.status(201).json({ saved: true });
+  } catch {
+    res.status(503).json({ error: "Waitlist unavailable" });
+  }
+});
+/** Owner only: every /api/admin path sits behind requireAdmin (app.ts). */
+router.get("/admin/waitlist", async (_req, res) => {
+  try {
+    res.json(
+      await db.select().from(waitlistTable).orderBy(desc(waitlistTable.createdAt)),
+    );
   } catch {
     res.status(503).json({ error: "Waitlist unavailable" });
   }

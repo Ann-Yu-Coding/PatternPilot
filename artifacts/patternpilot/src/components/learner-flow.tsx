@@ -41,9 +41,13 @@ import { timeLabel, wordChange } from "../lib/learner-review";
 import "../practice.css";
 
 const REVIEW_KEY = "pp-learner-review";
+/** /practice?next opens the next unfinished passage instead of the last review. */
+const wantsNext = () =>
+  new URLSearchParams(window.location.search).has("next");
 type Review = NonNullable<Attempt["review"]>;
 function storedReview(): Review | null {
   try {
+    if (wantsNext()) return null;
     const attemptId = new URLSearchParams(window.location.search).get("attempt");
     const review = attemptId
       ? readHistory().attempts.find(a => a.id === attemptId)?.review
@@ -250,9 +254,19 @@ export function LearnerFlow() {
   const submit = useSubmitPracticeSession();
   const [review, setReview] = useState<Review | null>(storedReview);
   const [selectedId, setSelectedId] = useState<string | null>(
-    () => review?.set.id || null,
+    () => review?.set.id || (wantsNext() ? nextPassageId(readHistory()) : null) || null,
   );
   const [history, setHistory] = useState(readHistory);
+  useEffect(() => {
+    if (!wantsNext()) return;
+    // Drop the flag and the old review, so a refresh stays on this passage's flow.
+    try {
+      sessionStorage.removeItem(REVIEW_KEY);
+    } catch {
+      /* In-memory practice still works. */
+    }
+    window.history.replaceState(null, "", window.location.pathname);
+  }, []);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [clock, setClock] = useState(() => startClock(Date.now()));
   const [left, setLeft] = useState(CLOCK_SECONDS);

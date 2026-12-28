@@ -83,6 +83,7 @@ Other pages:
 | `/` | Landing page |
 | `/practice` | Practice passage, then results and pattern cards on the same page |
 | `/dashboard` | Progress (the *Progress* tab) |
+| `/admin/waitlist` | Price views, price clicks and waitlist emails. Asks for `ADMIN_SECRET`. Learners don't see a link to it. |
 | `/admin/questions` | Question studio. Asks for `ADMIN_SECRET`. Learners don't see a link to it. |
 
 Practice history and the free-passage count are stored in the browser's `localStorage`. To start fresh, use a new browser profile or clear this site's storage. Practice sessions live in the API's memory, so after restarting the API, complete a new passage before you open a drill.

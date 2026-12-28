@@ -25,7 +25,7 @@ export function NextPassage({
         <h2>{next?.title || "You’ve tried every available passage."}</h2>
         <p>
           {next
-            ? `${next.topic} · 3 min · ${left} free ${left === 1 ? "passage" : "passages"} left`
+            ? `${next.topic} · 3 min${left === Infinity ? "" : ` · ${left} free ${left === 1 ? "passage" : "passages"} left`}`
             : "Revisit a passage to check your progress."}
         </p>
       </div>

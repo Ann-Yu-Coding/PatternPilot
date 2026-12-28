@@ -106,9 +106,11 @@ export function PracticePicker({
               </button>
             </div>
             <p className="practice-picker-free">
-              {freeLeft > 0
+              {freeLeft === Infinity
+                ? "Every passage is open"
+                : freeLeft > 0
                 ? `${freeLeft} free ${freeLeft === 1 ? "passage" : "passages"} left`
-                : "No free passages left. You can still redo the ones you finished."}
+                : "No free passages left. Choose one to see full access."}
             </p>
             <div className="practice-picker-topics">
               {groups.map((group, index) => {

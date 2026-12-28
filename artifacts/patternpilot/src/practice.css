@@ -824,6 +824,8 @@
 .paywall-panel li { display:flex; gap:12px; margin:12px 0; align-items:center; }
 .paywall-panel li svg { color:var(--learner-green); flex-shrink:0; }
 .paywall-panel .learner-button { width:100%; }
+.paywall-panel p + .learner-button { margin-top:20px; }
+.paywall-panel .learner-button + .paywall-note { margin-top:10px; }
 .paywall-panel .paywall-note { font-size:14px; text-align:center; }
 .paywall-back { display:block; text-align:center; margin-top:24px; text-decoration:underline; color:var(--learner-green); font-size:15px; }
 .paywall-panel label { display:block; margin:24px 0; font-size:14px; }
@@ -869,7 +871,7 @@
 
 /* =====================================================================
    Paper workbook theme, shared with the homepage (2026-11-11).
-   Handmade-paper background, Short Stack headings, pencil-outline buttons,
+   Handmade-paper background, Short Stack headings, standard buttons,
    tabs and cards. Question text keeps Source Serif 4; see the type roles at the top.
    ===================================================================== */
 .learner-page {
@@ -881,7 +883,7 @@
   background-size: 420px 420px;
 }
 
-/* Nav: wordmark and pencil tabs */
+/* Nav: wordmark and tabs; the active tab has a green underline */
 .learner-nav {
   background-color: rgba(250, 249, 246, 0.9);
 }
@@ -896,57 +898,51 @@
 }
 .learner-nav nav > a:not(.learner-avatar) {
   height: auto;
-  min-height: 40px;
-  padding: 6px 16px;
-  background: var(--pencil-paper);
-  color: var(--learner-ink);
-  border: 1.6px solid var(--pencil-ink);
-  border-radius: 7px 9px 6px 10px / 9px 6px 10px 7px;
-  box-shadow:
-    1px 1.5px 0 -0.3px rgba(23, 35, 31, 0.55),
-    inset 0 0 0 0.6px rgba(23, 35, 31, 0.18);
+  min-height: 44px;
+  padding: 6px 10px 3px;
+  border-bottom: 3px solid transparent;
+  color: var(--learner-secondary);
   font-family: var(--hand);
   font-size: 16px;
   text-decoration: none;
 }
 .learner-nav nav > a.active {
-  border-color: var(--pencil-ink);
-  background: var(--learner-tint);
+  border-bottom-color: var(--learner-green);
+  color: var(--learner-ink);
 }
 .learner-nav nav > a:not(.learner-avatar):hover {
-  background: var(--learner-tint);
+  color: var(--learner-green);
 }
 
-/* Buttons: pencil outline on paper */
-.learner-page .learner-button,
-.learner-page .learner-button.secondary,
-.learner-page .learner-button.retry {
-  background: var(--pencil-paper);
-  color: var(--learner-ink);
-  border: 1.6px solid var(--pencil-ink);
-  border-radius: 7px 9px 6px 10px / 9px 6px 10px 7px;
-  box-shadow:
-    1px 1.5px 0 -0.3px rgba(23, 35, 31, 0.55),
-    inset 0 0 0 0.6px rgba(23, 35, 31, 0.18);
-  font-family: var(--hand);
-  font-size: 16px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  transition:
-    transform 120ms ease,
-    box-shadow 120ms ease,
-    background 120ms ease;
+/* Buttons (product.md, Components): primary is filled green, secondary white
+   with a gray border, retry green tint. All have a 3px bottom edge. */
+.learner-page .learner-button {
+  border: 1px solid var(--learner-green);
+  border-bottom: 3px solid var(--learner-green-edge);
+  border-radius: 10px;
+  background: var(--learner-green);
+  color: #fff;
+  font: 600 16px/1.4 var(--font-hand);
 }
 .learner-page .learner-button:not(:disabled):hover {
-  background: var(--learner-tint);
-  transform: translateY(-1px);
-  box-shadow:
-    1.5px 2.5px 0 -0.3px rgba(23, 35, 31, 0.6),
-    inset 0 0 0 0.6px rgba(23, 35, 31, 0.18);
+  background: var(--learner-green-dark);
 }
-.learner-page .learner-button:not(:disabled):active {
-  transform: translateY(1px);
-  box-shadow: inset 0 0 0 0.6px rgba(23, 35, 31, 0.18);
+.learner-page .learner-button.secondary {
+  border-color: #cdd2cd;
+  background: #fff;
+  color: var(--learner-ink);
+}
+.learner-page .learner-button.secondary:not(:disabled):hover {
+  background: var(--learner-tint);
+}
+.learner-page .learner-button.retry {
+  border-color: var(--learner-mint-border);
+  border-bottom-color: var(--learner-mint-edge);
+  background: var(--learner-tint);
+  color: var(--learner-green-dark);
+}
+.learner-page .learner-button.retry:not(:disabled):hover {
+  background: var(--learner-mint-border);
 }
 .learner-page .learner-button:focus-visible,
 .learner-nav nav > a:focus-visible {
@@ -1021,8 +1017,7 @@
     gap: 6px;
   }
   .learner-nav nav > a:not(.learner-avatar) {
-    min-height: 36px;
-    padding: 4px 9px;
+    padding: 6px 8px 3px;
     font-size: 14px;
   }
   .learner-brand {
@@ -1033,11 +1028,6 @@
   }
   .learner-pattern h2 {
     font-size: 32px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .learner-page .learner-button {
-    transition: none;
   }
 }
 
@@ -1462,10 +1452,11 @@
   align-items: center;
   justify-content: center;
   height: 44px;
-  background: var(--pencil-paper);
+  background: #fff;
   color: var(--learner-ink);
-  border: 1.6px solid var(--pencil-ink);
-  border-radius: 7px 9px 6px 10px / 9px 6px 10px 7px;
+  border: 1px solid #cdd2cd;
+  border-bottom-width: 3px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .learner-icon-button {
@@ -1684,4 +1675,44 @@
     position: static;
     padding: 0 0 12px;
   }
+}
+
+/* Owner's list of waitlist emails */
+.admin-waitlist h1 {
+  margin: 0 0 20px;
+  font-size: 30px;
+}
+.admin-waitlist-bar,
+.admin-waitlist li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+.admin-waitlist ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.admin-waitlist li {
+  padding: 12px 0;
+  border-top: 1px solid #d9ddd8;
+  overflow-wrap: anywhere;
+}
+.admin-waitlist time {
+  color: var(--learner-secondary);
+}
+.admin-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin: 0 0 32px;
+}
+.admin-price dt {
+  color: var(--learner-secondary);
+}
+.admin-price dd {
+  margin: 0;
+  font-size: 28px;
 }

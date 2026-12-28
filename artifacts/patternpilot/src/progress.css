@@ -16,19 +16,7 @@
   margin: 44px 0 14px;
   font: 400 26px/1.25 var(--font-script);
 }
-/* Dashboard buttons: green primary, white secondary with a gray border, 3px bottom edge */
-.progress-next .learner-button.learner-button.learner-button.learner-button {
-  border: 1px solid var(--learner-green);
-  border-bottom: 3px solid var(--learner-green-edge);
-  border-radius: 10px;
-  background: var(--learner-green);
-  box-shadow: none;
-  color: #fff;
-  font: 600 16px/1.4 var(--font-hand);
-}
-.progress-next a.learner-button.learner-button.learner-button.learner-button:hover {
-  background: var(--learner-green-dark);
-}
+/* Small secondary button, one per row */
 .row-button {
   display: inline-flex;
   align-items: center;

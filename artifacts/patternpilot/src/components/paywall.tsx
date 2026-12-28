@@ -1,12 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Check } from "lucide-react";
 import { LearnerShell } from "./learner-shell";
 import { readHistory } from "../lib/history-storage";
 import { typeLabel } from "../lib/mistake-types";
 import { latestPassages, findPatterns } from "../lib/practice-history";
-import { FREE_PASSAGE_LIMIT, MONTHLY_PRICE_USD } from "../lib/product-config";
+import { grantEarlyAccess, hasEarlyAccess } from "../lib/early-access";
+import { countPriceEvent } from "../lib/price-interest";
+import {
+  FREE_PASSAGE_LIMIT,
+  MONTHLY_PRICE_USD,
+  SEEDED_PASSAGE_ORDER,
+} from "../lib/product-config";
+const MORE = SEEDED_PASSAGE_ORDER.length - FREE_PASSAGE_LIMIT;
 export function Paywall() {
+  useEffect(() => countPriceEvent("seen"), []);
   const history = readHistory(),
     latest = latestPassages(history),
     patterns = findPatterns(history);
@@ -22,7 +30,7 @@ export function Paywall() {
         </p>
         <h1>
           {latest.length >= FREE_PASSAGE_LIMIT
-            ? `You’ve used your ${FREE_PASSAGE_LIMIT} free passages.`
+            ? `Keep going: ${MORE} more passages are waiting.`
             : "More practice, when you’re ready."}
         </h1>
         {total > 0 && (
@@ -38,9 +46,9 @@ export function Paywall() {
         )}
         <ul>
           {[
-            "Access to every available passage",
-            "Patterns tracked across your practice",
-            "Targeted practice for recurring misses",
+            `${MORE} more original passages across 8 topics`,
+            "Your mistakes tracked from one passage to the next",
+            "Follow-up drills for each type of mistake",
           ].map((text) => (
             <li key={text}>
               <Check size={18} />
@@ -48,11 +56,15 @@ export function Paywall() {
             </li>
           ))}
         </ul>
-        <Link className="learner-button" href="/waitlist">
+        <Link
+          className="learner-button"
+          href="/waitlist"
+          onClick={() => countPriceEvent("clicked")}
+        >
           Unlock full access · ${MONTHLY_PRICE_USD}/month
         </Link>
         <p className="paywall-note">
-          Join the waitlist for this experimental offer. No payment is taken.
+          No payment is taken today.
         </p>
         <Link className="paywall-back" href="/results">
           Not now: review my answers
@@ -64,22 +76,31 @@ export function Paywall() {
 export function Waitlist() {
   const [email, setEmail] = useState(""),
     [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
-      "idle",
+      () => (hasEarlyAccess() ? "saved" : "idle"),
     );
   return (
     <LearnerShell>
       <section className="paywall-panel">
-        <p className="learner-eyebrow">Early access</p>
+        <p className="learner-eyebrow">Seed users</p>
         <h1>
-          {status === "saved" ? "You’re on the list." : "Join the waitlist"}
+          {status === "saved" ? "You’re a seed user." : "Get full access free as a seed user"}
         </h1>
         {status === "saved" ? (
-          <p>We’ll email you when full access is available.</p>
+          <>
+            <p>
+              Every passage is now open in this browser. We’ll also email you
+              when full access is available.
+            </p>
+            <Link className="learner-button" href="/practice?next">
+              Start the next passage
+            </Link>
+          </>
         ) : (
           <>
             <p>
-              Register your interest in full access at ${MONTHLY_PRICE_USD}
-              /month. No payment or subscription starts today.
+              We’re not taking payments yet. Leave your email and all {MORE}{" "}
+              other passages open right away, at no cost. Full access is
+              planned at ${MONTHLY_PRICE_USD}/month later.
             </p>
             <form
               onSubmit={async (event) => {
@@ -96,6 +117,7 @@ export function Waitlist() {
                     },
                   );
                   if (!response.ok) throw new Error();
+                  grantEarlyAccess();
                   setStatus("saved");
                   setEmail("");
                 } catch {
@@ -122,10 +144,10 @@ export function Waitlist() {
                 </p>
               )}
               <button className="learner-button" disabled={status === "saving"}>
-                {status === "saving" ? "Saving…" : "Join the waitlist"}
+                {status === "saving" ? "Saving…" : "Open every passage"}
               </button>
               <p className="paywall-note">
-                We’ll use your email to contact you about Pattern Study access.
+                We’ll use your email only to contact you about Pattern Study.
               </p>
             </form>
           </>
