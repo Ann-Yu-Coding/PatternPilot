@@ -31,6 +31,8 @@ export type LearningContent = {
     prefix: string;
     answer: string;
     hint: string;
+    /** The sentence in pieces, with labels. Only sent once an answer is checked. */
+    parts?: Array<{ text: string; label?: string; role?: "clue" | "answer" }>;
   }>;
 };
 

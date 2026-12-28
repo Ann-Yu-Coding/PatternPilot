@@ -29,6 +29,8 @@ export * from './questionImportInputFormat';
 export * from './questionImportResult';
 export * from './resultItem';
 export * from './resultItemMissCategory';
+export * from './sentencePart';
+export * from './sentencePartRole';
 export * from './submitTrainingDrillCategoryKey';
 export * from './submitTrainingDrillParams';
 export * from './trainingPrompt';

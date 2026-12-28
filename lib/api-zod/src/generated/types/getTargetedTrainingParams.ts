@@ -14,4 +14,10 @@ categoryKey?: GetTargetedTrainingCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
+ * @minimum 1
+ * @maximum 1000
+ */
+group?: number;
 };

@@ -306,6 +306,13 @@ export function editDistance(a: string, b: string): number {
   return previous[b.length];
 }
 
+/** The same letters with two neighbours swapped (ctyl for ctly). */
+function isSwap(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  const i = [...a].findIndex((char, index) => char !== b[index]);
+  return i >= 0 && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
 /** submitted is the missing suffix, never a second copy of the full word. */
 export function classifyAnswer(
   blank: Blank,
@@ -378,10 +385,15 @@ export function classifyAnswer(
   }
   const missing = normalize(blank.answer);
   const spellingLimit = missing.length <= 4 ? 1 : 2;
+  // Showing the right -ly ending means the form was understood (usuualy).
+  const rightAdverbEnding =
+    pos === "adverb" && missing.length > 2 && missing.endsWith("ly") && suffix.endsWith("ly");
   if (
     !real &&
-    Math.abs(suffix.length - missing.length) <= spellingLimit &&
-    editDistance(suffix, missing) <= spellingLimit
+    ((Math.abs(suffix.length - missing.length) <= spellingLimit &&
+      editDistance(suffix, missing) <= spellingLimit) ||
+      isSwap(suffix, missing) ||
+      (rightAdverbEnding && editDistance(suffix, missing) <= 2))
   )
     return "Spelling";
   if (real) return "Context / meaning";

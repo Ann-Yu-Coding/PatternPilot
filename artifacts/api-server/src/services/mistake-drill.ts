@@ -1,10 +1,5 @@
 import type { Blank } from "../data/patternpilot";
-import {
-  focusDrills,
-  wordReviews,
-  type DrillSentence,
-  type Focus,
-} from "../data/drill-sentences";
+import { drillRules, focusDrills, wordReviews, type Focus } from "../data/drill-sentences";
 import type { MissCategory } from "./classify-answer";
 import { getLearningContent, type LearningContent, type WeaknessKey } from "./diagnosis";
 
@@ -18,6 +13,12 @@ const categoryForKey: Partial<Record<WeaknessKey, MissCategory>> = {
   "academic-vocabulary": "Word retrieval",
   "contextual-prediction": "Context / meaning",
 };
+
+const lookAlikes: [Focus, string][] = [
+  ["of-on-or", "of on or"],
+  ["and-as-at", "and as at any are"],
+  ["th-words", "the that them they this their than these those"],
+];
 const functionWordFocus: Record<string, Focus> = {
   preposition: "prepositions",
   conjunction: "connectors",
@@ -25,85 +26,153 @@ const functionWordFocus: Record<string, Focus> = {
   determiner: "reference-words",
 };
 
+/** Which part of the spelling is hard, judged from the word itself. */
+function spellingFocus(word: string, lemma: string, pos: string): Focus {
+  if (pos === "adverb" && word.endsWith("ly")) return "spell-ly";
+  if (lemma.endsWith("y") && word !== lemma && /i(es|ed|er|est)$/.test(word)) return "spell-y-i";
+  if (lemma.endsWith("e") && word !== lemma && /(ing|ed)$/.test(word)) return "spell-e";
+  if (/([bcdfgmnprt])\1/.test(word)) return "spell-double";
+  return "spell-vowels";
+}
+
 /** The specific skill a missed blank needs, given what kind of mistake it was. */
 export function focusFor(blank: Blank, category: MissCategory): Focus {
   const pos = blank.partOfSpeech.trim().toLowerCase();
-  if (category === "Spelling") return "spelling";
+  const word = blank.fullWord.toLowerCase();
+  const lemma = blank.lemma.toLowerCase();
+  if (category === "Spelling") return spellingFocus(word, lemma, pos);
   if (category === "Grammar ending") {
     if (pos === "noun") return "plural";
     if (blank.suffix === "ing") return "ing";
-    const word = blank.fullWord.toLowerCase();
-    // Irregular past forms (began, heard) have no -ed but need the same practice.
-    const irregularPast =
-      pos === "verb" && word !== blank.lemma.toLowerCase() && !word.endsWith("s");
-    if (blank.suffix === "ed" || irregularPast) return "past";
+    if (blank.suffix === "ed") return "past";
+    // Forms such as began and heard have no -ed.
+    if (pos === "verb" && word !== lemma && !word.endsWith("s") && word !== "are") return "past-irregular";
     return "agreement";
   }
   if (category === "Word form") {
-    if (pos === "adjective") return "adjective-form";
+    if (pos === "adjective") return word.endsWith("le") ? "le-ly" : "adjective-form";
     if (pos === "adverb") return "adverb-form";
     if (pos === "verb") return "verb-form";
     return "noun-form";
   }
-  return (
-    functionWordFocus[pos] ??
-    (category === "Word retrieval" ? "academic-words" : "context-clues")
-  );
-}
-
-type Prompt = LearningContent["prompts"][number];
-export function toPrompt(id: string, [sentence, hint]: DrillSentence): Prompt {
-  const word = sentence.match(/\[([A-Za-z]+)\]/)?.[1];
-  if (!word) throw new Error(`No answer in drill sentence: ${sentence}`);
-  const prefix = word.slice(0, Math.floor(word.length / 2));
-  return {
-    id,
-    prompt: sentence.replace(`[${word}]`, `${prefix}____`),
-    prefix,
-    answer: word.slice(prefix.length),
-    hint,
-  };
+  const lookAlike = lookAlikes.find(([, words]) => words.split(" ").includes(word));
+  if (lookAlike) return lookAlike[0];
+  if (functionWordFocus[pos]) return functionWordFocus[pos];
+  return category === "Word retrieval" ? "academic-words" : "context-clues";
 }
 
 /**
- * Five sentences built from the blanks a learner missed: practice on the exact
- * skill first, then up to two of the missed words in new sentences. The result
+ * A skipped adverb doesn't say whether the form or the spelling was the
+ * problem, so the first group practises the form and the second the spelling.
+ */
+function focusForGroup(blank: Blank, category: MissCategory, second: boolean): Focus {
+  if (
+    category === "Word retrieval" &&
+    blank.partOfSpeech.trim().toLowerCase() === "adverb" &&
+    blank.fullWord.toLowerCase().endsWith("ly")
+  )
+    return second ? "spell-ly" : "adverb-form";
+  return focusFor(blank, category);
+}
+
+type Prompt = LearningContent["prompts"][number];
+
+export function toPrompt(id: string, source: string): Prompt {
+  const parts = source
+    .replace(/^~/, "")
+    .split(/(\{[^}]+\}|\[[^\]]+\])/)
+    .filter(Boolean)
+    .map((piece) => {
+      if (!/^[{[]/.test(piece)) return { text: piece };
+      const [text, label] = piece.slice(1, -1).split("|");
+      return { text, label, role: piece[0] === "[" ? ("answer" as const) : ("clue" as const) };
+    });
+  const answers = parts.filter((part) => part.role === "answer");
+  if (answers.length !== 1) throw new Error(`Needs one answer: ${source}`);
+  const word = answers[0].text;
+  const prefix = word.slice(0, Math.floor(word.length / 2));
+  const formula = parts.flatMap((part) => part.label ?? []).join(" + ");
+  return {
+    id,
+    prompt: parts.map((part) => (part === answers[0] ? `${prefix}____` : part.text)).join(""),
+    prefix,
+    answer: word.slice(prefix.length),
+    hint: drillRules.find(([pattern]) => pattern.test(formula))?.[1] ?? "",
+    parts,
+  };
+}
+
+const wordOf = (prompt: Prompt) => (prompt.prefix + prompt.answer).toLowerCase();
+
+/** A stable order that looks unplanned, so the look-alike isn't always in one place. */
+function mixed(prompts: Prompt[], seed: string): Prompt[] {
+  const rank = (text: string) => {
+    let hash = 2166136261;
+    for (const char of text) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+    return hash >>> 0;
+  };
+  return [...prompts].sort((a, b) => rank(seed + a.id) - rank(seed + b.id));
+}
+
+/**
+ * One group of five sentences built from the blanks a learner missed: a missed
+ * word in a new sentence, then the same type of mistake in other words, with a
+ * look-alike. Groups alternate between two sets of sentences. The result
  * depends only on its input, so GET and POST always agree on the same drill.
  */
 export function buildMistakeDrill(
   key: string | undefined,
   missed: Blank[],
+  group = 1,
 ): LearningContent | null {
   const category = categoryForKey[key as WeaknessKey];
   if (!category || !missed.length) return null;
-  // Review prompts are identified by blank ID: the word itself is the answer.
-  const reviews = new Map<string, string>();
+  const bank = (group - 1) % 2;
+
+  const counts = new Map<Focus, number>();
+  for (const blank of missed) {
+    const focus = focusForGroup(blank, category, bank === 1);
+    counts.set(focus, (counts.get(focus) ?? 0) + 1);
+  }
+  const focuses = [...counts].sort((a, b) => b[1] - a[1]).map(([focus]) => focus);
+
+  // Prompts for missed words are identified by blank ID: the word is the answer.
+  const reviewable = new Map<string, string>();
   for (const blank of missed) {
     const word = blank.fullWord.toLowerCase();
-    if (reviews.size < MAX_REVIEW_WORDS && wordReviews[word] && !reviews.has(word))
-      reviews.set(word, blank.id);
+    if (wordReviews[word] && !reviewable.has(word)) reviewable.set(word, blank.id);
   }
-  const words = [...reviews.keys()];
-  const focuses = [...new Set(missed.map((blank) => focusFor(blank, category)))];
-  const pools = focuses.map((focus) =>
-    focusDrills[focus].sentences
-      .map((sentence, index) => toPrompt(`focus-${focus}-${index + 1}`, sentence))
-      .filter((prompt) => !words.includes(prompt.prefix + prompt.answer)),
-  );
-  const prompts: Prompt[] = [];
-  for (let row = 0; prompts.length < DRILL_LENGTH - words.length; row++) {
-    const next = pools.flatMap((pool) => pool.slice(row, row + 1));
-    if (!next.length) break;
-    prompts.push(...next.slice(0, DRILL_LENGTH - words.length - prompts.length));
-  }
+  const all = [...reviewable];
+  const start = all.length > MAX_REVIEW_WORDS ? ((group - 1) * MAX_REVIEW_WORDS) % all.length : 0;
+  const reviews = [...all.slice(start), ...all.slice(0, start)]
+    .slice(0, MAX_REVIEW_WORDS)
+    .map(([word, blankId]) => toPrompt(`review-${blankId}`, wordReviews[word][bank]));
+  const reviewWords = reviews.map(wordOf);
+
+  const poolFrom = (index: number) =>
+    focuses.map((focus) =>
+      focusDrills[focus].groups[index]
+        .map((source, i) => ({ source, prompt: toPrompt(`focus-${focus}-${index * DRILL_LENGTH + i + 1}`, source) }))
+        .filter(({ prompt }) => !reviewWords.includes(wordOf(prompt))),
+    );
+  const needed = DRILL_LENGTH - reviews.length;
+  const lookAlike = poolFrom(bank)[0].find(({ source }) => source.startsWith("~"))?.prompt;
+  const chosen: Prompt[] = lookAlike ? [lookAlike] : [];
+  for (const pools of [poolFrom(bank), poolFrom(1 - bank)])
+    for (let row = 0; row < DRILL_LENGTH && chosen.length < needed; row++)
+      for (const pool of pools) {
+        const prompt = pool[row]?.prompt;
+        if (prompt && chosen.length < needed && !chosen.some(({ id }) => id === prompt.id)) chosen.push(prompt);
+      }
+
+  const [first, ...rest] = [...reviews, ...chosen];
   const base = getLearningContent(key);
-  const practised = focuses.slice(0, DRILL_LENGTH - words.length);
   return {
     ...base,
-    learningTitle: practised.map((focus) => focusDrills[focus].label).join(", "),
-    prompts: [
-      ...prompts,
-      ...[...reviews].map(([word, blankId]) => toPrompt(`review-${blankId}`, wordReviews[word])),
-    ],
+    learningTitle: focuses
+      .filter((focus) => chosen.some(({ id }) => id.startsWith(`focus-${focus}-`)))
+      .map((focus) => focusDrills[focus].label)
+      .join(", "),
+    prompts: [first, ...mixed(rest, `${missed[0].id}:${group}`)],
   };
 }

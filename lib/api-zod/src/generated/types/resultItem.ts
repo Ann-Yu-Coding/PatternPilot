@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ResultItemMissCategory } from './resultItemMissCategory';
+import type { SentencePart } from './sentencePart';
 
 export interface ResultItem {
   blankId: string;
@@ -21,4 +22,6 @@ export interface ResultItem {
   suffix: string;
   wordFamily: string;
   explanation?: string;
+  /** Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer. */
+  parts?: SentencePart[];
 }

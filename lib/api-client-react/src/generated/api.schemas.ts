@@ -86,6 +86,20 @@ export const ResultItemMissCategory = {
   'Context_/_meaning': 'Context / meaning',
 } as const;
 
+export type SentencePartRole = typeof SentencePartRole[keyof typeof SentencePartRole];
+
+
+export const SentencePartRole = {
+  clue: 'clue',
+  answer: 'answer',
+} as const;
+
+export interface SentencePart {
+  text: string;
+  label?: string;
+  role?: SentencePartRole;
+}
+
 export interface ResultItem {
   blankId: string;
   submitted: string;
@@ -100,6 +114,8 @@ export interface ResultItem {
   suffix: string;
   wordFamily: string;
   explanation?: string;
+  /** Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer. */
+  parts?: SentencePart[];
 }
 
 export interface Weakness {
@@ -221,6 +237,12 @@ categoryKey?: GetTargetedTrainingCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
+ * @minimum 1
+ * @maximum 1000
+ */
+group?: number;
 };
 
 export type GetTargetedTrainingCategoryKey = typeof GetTargetedTrainingCategoryKey[keyof typeof GetTargetedTrainingCategoryKey];
@@ -245,6 +267,12 @@ categoryKey?: SubmitTrainingDrillCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
+ * @minimum 1
+ * @maximum 1000
+ */
+group?: number;
 };
 
 export type SubmitTrainingDrillCategoryKey = typeof SubmitTrainingDrillCategoryKey[keyof typeof SubmitTrainingDrillCategoryKey];

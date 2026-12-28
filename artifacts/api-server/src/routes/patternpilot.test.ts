@@ -328,6 +328,15 @@ it("builds the drill from the learner's missed blanks, hides the answers and gra
     const { buildMistakeDrill } = await import("../services/mistake-drill");
     const answers = buildMistakeDrill("noun-formation", [directly])!.prompts.map((p) => ({ blankId: p.id, value: p.answer }));
     assert.equal((await request(url, { answers }) as TrainingResult).score, 5);
+    // Another group is a different drill, and must be graded as that drill.
+    const second = await request(`${url}&group=2`) as TrainingSet;
+    assertNoAnswerFields(second);
+    assert.ok(second.prompts.every((prompt) => !training.prompts.some((first) => first.prompt === prompt.prompt)));
+    const secondAnswers = buildMistakeDrill("noun-formation", [directly], 2)!.prompts.map((p) => ({ blankId: p.id, value: p.answer }));
+    const graded = await request(`${url}&group=2`, { answers: secondAnswers }) as TrainingResult;
+    assert.equal(graded.score, 5);
+    assert.ok(graded.items.every((item) => item.parts!.some((part) => part.role === "answer")));
+    assert.equal((await rawRequest(`${url}&group=0`)).status, 400);
     for (const missed of ["", "nonsense", "set-unknown__b1", "%27;--"]) {
       const general = await request(`/practice/sessions/${id}/training?categoryKey=noun-formation&missed=${missed}`) as TrainingSet;
       assert.equal(general.title, learningContentByWeakness["noun-formation"].learningTitle, missed);

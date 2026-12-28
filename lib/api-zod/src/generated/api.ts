@@ -83,7 +83,12 @@ export const SubmitPracticeSessionResponse = zod.object({
   "missCategory": zod.union([zod.literal('Grammar ending'),zod.literal('Word form'),zod.literal('Spelling'),zod.literal('Word retrieval'),zod.literal('Context / meaning'),zod.literal(null)]).nullish().describe('Actual-answer diagnosis for practice results; null when correct. Absent on legacy/drill responses.'),
   "suffix": zod.string(),
   "wordFamily": zod.string(),
-  "explanation": zod.string().optional()
+  "explanation": zod.string().optional(),
+  "parts": zod.array(zod.object({
+  "text": zod.string(),
+  "label": zod.string().optional(),
+  "role": zod.enum(['clue', 'answer']).optional()
+})).optional().describe('Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer.')
 })),
   "topWeakness": zod.object({
   "key": zod.string(),
@@ -120,11 +125,14 @@ export const GetTargetedTrainingParams = zod.object({
 
 export const getTargetedTrainingQueryMissedMax = 1500;
 
+export const getTargetedTrainingQueryGroupMax = 1000;
+
 
 
 export const GetTargetedTrainingQueryParams = zod.object({
   "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
-  "missed": zod.coerce.string().max(getTargetedTrainingQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.')
+  "missed": zod.coerce.string().max(getTargetedTrainingQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.'),
+  "group": zod.coerce.number().int().min(1).max(getTargetedTrainingQueryGroupMax).optional().describe('Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.')
 })
 
 export const GetTargetedTrainingResponse = zod.object({
@@ -150,11 +158,14 @@ export const SubmitTrainingDrillParams = zod.object({
 
 export const submitTrainingDrillQueryMissedMax = 1500;
 
+export const submitTrainingDrillQueryGroupMax = 1000;
+
 
 
 export const SubmitTrainingDrillQueryParams = zod.object({
   "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
-  "missed": zod.coerce.string().max(submitTrainingDrillQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.')
+  "missed": zod.coerce.string().max(submitTrainingDrillQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.'),
+  "group": zod.coerce.number().int().min(1).max(submitTrainingDrillQueryGroupMax).optional().describe('Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.')
 })
 
 export const SubmitTrainingDrillBody = zod.object({
@@ -178,7 +189,12 @@ export const SubmitTrainingDrillResponse = zod.object({
   "missCategory": zod.union([zod.literal('Grammar ending'),zod.literal('Word form'),zod.literal('Spelling'),zod.literal('Word retrieval'),zod.literal('Context / meaning'),zod.literal(null)]).nullish().describe('Actual-answer diagnosis for practice results; null when correct. Absent on legacy/drill responses.'),
   "suffix": zod.string(),
   "wordFamily": zod.string(),
-  "explanation": zod.string().optional()
+  "explanation": zod.string().optional(),
+  "parts": zod.array(zod.object({
+  "text": zod.string(),
+  "label": zod.string().optional(),
+  "role": zod.enum(['clue', 'answer']).optional()
+})).optional().describe('Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer.')
 })),
   "lockedInsights": zod.array(zod.string())
 })

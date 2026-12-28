@@ -1,3 +1,4 @@
+import { patternPassages } from "../data/pattern-passages";
 import assert from "node:assert/strict";
 import { it } from "node:test";
 import {
@@ -225,6 +226,17 @@ it("handles the specified -es, -ing, -er and -est inflections", () => {
 it("short guesses compare only typed letters with missing letters", () => {
   assert.equal(classifyAnswer(seedPracticeSets[1].blanks[1], "pe"), "Word retrieval");
   assert.equal(classifyAnswer(seedPracticeSets[0].blanks[3], " LENCE "), "Spelling");
+});
+
+it("tells a missed adverb from a misspelled one", () => {
+  const all = patternPassages.flatMap((set) => set.blanks);
+  const typed = (word: string, letters: string) =>
+    classifyAnswer(all.find((blank) => blank.fullWord.toLowerCase() === word)!, letters);
+  assert.equal(typed("carefully", "ful"), "Word form");
+  assert.equal(typed("usually", "al"), "Word form");
+  assert.equal(typed("carefully", "fuly"), "Spelling");
+  assert.equal(typed("usually", "ualy"), "Spelling");
+  assert.equal(typed("directly", "ctyl"), "Spelling");
 });
 
 it("spelling allows one edit for four missing letters and two for five", () => {

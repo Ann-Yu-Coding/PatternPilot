@@ -121,13 +121,14 @@ Check the rules in the order shown. The first match wins.
 
 **Targeted practice:**
 - Each pattern maps to a `weakness_categories` row: a short explanation (what the pattern is, and the signal to look for in the passage) and a **5-item drill** from `targeted_drills`.
-- **The drill follows the specific mistake** (decided 2026-12-28). It is built from the blanks missed in that category, newest first:
-  - Grammar ending: plural nouns, subject and verb, past forms, or -ing forms.
-  - Word form: noun, adjective, adverb or verb, whichever the sentence needed.
-  - Spelling: tricky spellings.
-  - Word retrieval and Context / meaning: prepositions, linking words, or reference words for small words; otherwise academic words or sentence clues.
-  - At least three sentences practise that skill. Up to two bring back missed words in new sentences.
-  - The fixed set in `targeted_drills` is the fallback. New passages need a review sentence for each blanked content word in `data/drill-sentences.ts`.
+- **The drill follows the specific mistake** (rebuilt 2026-12-28). It is built from the blanks missed in that category:
+  - **Groups of five.** Each of the 23 mistake types in `data/drill-sentences.ts` has two groups. After the first, **Try another 5** offers the second; it is always optional. Later visits continue with the group after the last one practised. 5/5 on any group clears the pattern.
+  - **Form or spelling.** *careful* for *carefully* means the learner didn't notice an adverb was needed (Word form: practise where adverbs go). *carefuly* means they knew it (Spelling: practise -ly endings). A skipped adverb practises the form in group 1 and the spelling in group 2. Swapped neighbouring letters, and a slip before a correct -ly, count as Spelling.
+  - **Words that change the same way.** *simple / simply* practises other -le / -ly words, not adjectives in general.
+  - Each group has up to two missed words in new sentences, and one look-alike where the other form is correct.
+  - **Notes:** see §7, Targeted drill. Grammar terms must be accurate (*can* and *may* are modal verbs; *do* and *did* are helping verbs).
+  - Every blank has exactly one possible answer. New passages need two review sentences for each blanked content word.
+  - `targeted_drills` is the fallback when the missed blanks are unknown.
 - Diagnosis text must be concrete, e.g., *"You recognized the meaning. The ending was the signal: after a singular subject, look for the third-person -s."*
 
 ## 6. Admin and question management
@@ -212,7 +213,8 @@ Check the rules in the order shown. The first match wins.
 
 **3. Targeted drill (phone reference)**
 - Close button, segmented progress (5 steps), `3/5`.
-- `WORD FORM PRACTICE` label, the serif sentence, and inline feedback (✓ *Correct* plus an explanation) separated by a thin line. Full-width button **directly under the sentence or feedback**, not at the bottom of the screen, so it stays near the phone keyboard.
+- `WORD FORM PRACTICE` label and the serif sentence. After checking: the clue word gets a dashed underline and the answer a solid one, each with its grammar label underneath (*modal verb*, *base verb*), clear of the line. Below a thin line: ✓ *Correct* or ✗ *Not quite*, and one short rule the first time it appears in a group. The focus is hidden until the first answer, so it doesn't give the form away. This replaces the sentence-style explanation in drills only; results keep theirs.
+- Full-width button **directly under the sentence or feedback**, not at the bottom of the screen, so it stays near the phone keyboard.
 
 **4. Progress** (see `docs/design/08-progress.png`)
 Order: summary → Patterns & practice (table, then one drill-accuracy chart) → Passages. Calm and editorial: section headings with thin rules, no KPI cards, no passage chart. Never TOEFL-scaled. Passage figures use the **latest attempt per distinct passage**, as in pattern detection.
@@ -311,6 +313,7 @@ Order: summary → Patterns & practice (table, then one drill-accuracy chart) �
 | 2026-12-28 | The practice menu groups passages by 8 topics and shows no finished counts or scores | A list of 32 is too long to scan, and learners redo passages many times |
 | 2026-12-28 | Learners can pause or restart the practice clock. The passage stays visible while paused, and paused time is left out of the results | Practice without pressure; the clock is a guide, not a test condition |
 | 2026-12-28 | The pattern card names one passage when every miss came from it, and the drill button sits directly under the sentence | "Across recent passages" was wrong after one passage; the gap above the button was too large on a phone |
+| 2026-12-28 | Follow-up drills rebuilt as optional groups of five, split into "missed the form" and "misspelled it", with grammar labels under the words | Drills repeated, practised unrelated words and ignored what the learner typed; long explanations were hard to read |
 
 ## 11. Open questions
 

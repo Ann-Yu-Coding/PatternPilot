@@ -150,6 +150,14 @@ paths:
           schema:
             type: string
             maxLength: 1500
+        - name: group
+          in: query
+          required: false
+          description: Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
       responses:
         "200":
           description: Targeted learning content and drill
@@ -176,6 +184,14 @@ paths:
           schema:
             type: string
             maxLength: 1500
+        - name: group
+          in: query
+          required: false
+          description: Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
       requestBody:
         required: true
         content:
@@ -407,6 +423,20 @@ components:
         suffix: { type: string }
         wordFamily: { type: string }
         explanation: { type: string }
+        parts:
+          type: array
+          description: Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer.
+          items:
+            $ref: "#/components/schemas/SentencePart"
+    SentencePart:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        label: { type: string }
+        role:
+          type: string
+          enum: [clue, answer]
     Weakness:
       type: object
       required: [key, label, count, score, detail, evidence, learningTitle, learningDescription, drillCount]

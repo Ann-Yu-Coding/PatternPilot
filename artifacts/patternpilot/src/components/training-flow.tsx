@@ -10,6 +10,7 @@ import {
 } from "@workspace/api-client-react";
 import type { ResultItem, TrainingResult } from "@workspace/api-client-react";
 import { InlineBlank } from "./inline-blank";
+import { LabelledSentence } from "./labelled-sentence";
 import { drillForCategory, finishDrill } from "../lib/practice-history";
 import { readHistory, saveHistory } from "../lib/history-storage";
 import "../practice.css";
@@ -37,17 +38,24 @@ export function TrainingFlow() {
     (k) => k === params.get("category"),
   );
   const missed = params.get("missed") || undefined;
-  const training = useGetTargetedTraining(
-    sessionId,
-    { categoryKey, missed },
-    {
-      query: {
-        queryKey: getGetTargetedTrainingQueryKey(sessionId, { categoryKey, missed }),
-        enabled: !!sessionId,
-        retry: false,
-      },
-    },
+  // Each visit starts on the group after the last one practised.
+  const [firstGroup] = useState(
+    () =>
+      (readHistory().drills || []).filter(
+        (drill) => drillForCategory[drill.category] === categoryKey,
+      ).length + 1,
   );
+  const [extraGroups, setExtraGroups] = useState(0);
+  const drillParams = missed
+    ? { categoryKey, missed, group: firstGroup + extraGroups }
+    : { categoryKey };
+  const training = useGetTargetedTraining(sessionId, drillParams, {
+    query: {
+      queryKey: getGetTargetedTrainingQueryKey(sessionId, drillParams),
+      enabled: !!sessionId,
+      retry: false,
+    },
+  });
   const submit = useSubmitTrainingDrill();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -56,6 +64,8 @@ export function TrainingFlow() {
   const input = useRef<HTMLInputElement | null>(null);
   const action = useRef<HTMLButtonElement | null>(null);
   const logged = useRef(false);
+  const shownRules = useRef(new Set<string>());
+  const [rule, setRule] = useState("");
   const prompts = training.data?.prompts || [];
   const prompt = prompts[index];
   // Derive the category from the API's selected drill, never an arbitrary URL label.
@@ -68,7 +78,7 @@ export function TrainingFlow() {
     submit.mutate(
       {
         sessionId,
-        params: { categoryKey, missed },
+        params: drillParams,
         data: {
           itemId: prompt.id,
           answers: [{ blankId: prompt.id, value: answers[prompt.id] || "" }],
@@ -76,7 +86,12 @@ export function TrainingFlow() {
       },
       {
         onSuccess: (r) => {
-          setFeedback(r.items[0]);
+          const item = r.items[0];
+          // A rule appears once per group; the labels are enough after that.
+          const explanation = item.explanation || "";
+          setRule(shownRules.current.has(explanation) ? "" : explanation);
+          shownRules.current.add(explanation);
+          setFeedback(item);
           requestAnimationFrame(() => action.current?.focus());
         },
       },
@@ -94,7 +109,7 @@ export function TrainingFlow() {
     submit.mutate(
       {
         sessionId,
-        params: { categoryKey, missed },
+        params: drillParams,
         data: {
           answers: prompts.map((p) => ({
             blankId: p.id,
@@ -114,6 +129,19 @@ export function TrainingFlow() {
           );
         },
       },
+    );
+  };
+  const tryAnotherGroup = () => {
+    setExtraGroups((n) => n + 1);
+    setIndex(0);
+    setAnswers({});
+    setFeedback(null);
+    setResult(null);
+    submit.reset();
+    logged.current = false;
+    shownRules.current.clear();
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(".drill-main")?.focus(),
     );
   };
   const split = prompt?.prompt.split(/_{2,}/) || [""];
@@ -144,7 +172,7 @@ export function TrainingFlow() {
         </div>
         <span>{result ? 5 : index + 1} / 5</span>
       </header>
-      <main className="drill-main">
+      <main className="drill-main" tabIndex={-1}>
         {passageId && !progressSession && !start.isError ? (
           <p role="status">Loading your sentences…</p>
         ) : !sessionId || training.isError ? (
@@ -176,62 +204,85 @@ export function TrainingFlow() {
                 ? `No misses this time. We’ve cleared the current ${category.toLowerCase()} evidence from your patterns.`
                 : "A few to revisit. Your pattern history stays as it is."}
             </p>
-            <Link className="learner-button" href="/results">
-              Back to my answers <ArrowRight size={16} />
-            </Link>
+            <div className="drill-choices">
+              {missed && extraGroups === 0 && (
+                <button className="learner-button" onClick={tryAnotherGroup}>
+                  Try another 5
+                </button>
+              )}
+              <Link
+                className={`learner-button ${missed && extraGroups === 0 ? "secondary" : ""}`}
+                href="/results"
+              >
+                Back to my answers <ArrowRight size={16} />
+              </Link>
+            </div>
             <Link href="/dashboard">View progress</Link>
           </section>
         ) : (
           <>
             <p className="learner-eyebrow">{category} practice</p>
-            {missed && training.data && (
+            {missed && training.data && (feedback || index > 0) && (
               <p className="drill-focus">Focus: {training.data.title}</p>
             )}
-            <p className="drill-sentence">
-              {before}
-              {feedback ? (
-                <span
-                  className={
-                    feedback.isCorrect ? "drill-correct" : "drill-correction"
+            {feedback?.parts ? (
+              <p className="drill-sentence is-labelled">
+                <LabelledSentence
+                  parts={feedback.parts}
+                  wrongAnswer={
+                    feedback.isCorrect
+                      ? undefined
+                      : `${prompt.prefix}${feedback.submitted || "—"}`
                   }
-                >
-                  {!feedback.isCorrect && (
-                    <>
-                      <del>
-                        {prompt.prefix}
-                        {feedback.submitted || "—"}
-                      </del>{" "}
-                    </>
-                  )}
-                  <span>{feedback.fullWord}</span>
-                </span>
-              ) : (
-                <InlineBlank
-                  key={prompt.id}
-                  id={prompt.id}
-                  prefix={prompt.prefix}
-                  length={prompt.missingLength}
-                  value={answers[prompt.id] || ""}
-                  disabled={submit.isPending}
-                  inputRef={(node) => {
-                    input.current = node;
-                  }}
-                  onChange={(value) =>
-                    setAnswers((a) => ({ ...a, [prompt.id]: value }))
-                  }
-                  onNext={check}
-                  onPrevious={() => {}}
                 />
-              )}
-              {split.slice(1).join(" ")}
-            </p>
+              </p>
+            ) : (
+              <p className="drill-sentence">
+                {before}
+                {feedback ? (
+                  <span
+                    className={
+                      feedback.isCorrect ? "drill-correct" : "drill-correction"
+                    }
+                  >
+                    {!feedback.isCorrect && (
+                      <>
+                        <del>
+                          {prompt.prefix}
+                          {feedback.submitted || "—"}
+                        </del>{" "}
+                      </>
+                    )}
+                    <span>{feedback.fullWord}</span>
+                  </span>
+                ) : (
+                  <InlineBlank
+                    key={prompt.id}
+                    id={prompt.id}
+                    prefix={prompt.prefix}
+                    length={prompt.missingLength}
+                    value={answers[prompt.id] || ""}
+                    disabled={submit.isPending}
+                    inputRef={(node) => {
+                      input.current = node;
+                    }}
+                    onChange={(value) =>
+                      setAnswers((a) => ({ ...a, [prompt.id]: value }))
+                    }
+                    onNext={check}
+                    onPrevious={() => {}}
+                  />
+                )}
+                {split.slice(1).join(" ")}
+              </p>
+            )}
             {feedback && (
               <section className="drill-feedback" role="status">
                 <h2>
                   {feedback.isCorrect ? <Check size={20} /> : <X size={20} />}{" "}
                   {feedback.isCorrect ? "Correct" : "Not quite"}
                 </h2>
-                <p>{feedback.explanation}</p>
+                {rule && <p>{rule}</p>}
               </section>
             )}
             {submit.isError && (
