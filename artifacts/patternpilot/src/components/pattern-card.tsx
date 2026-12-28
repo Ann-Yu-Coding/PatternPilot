@@ -1,13 +1,7 @@
-import {
-  useGetTargetedTraining,
-  GetTargetedTrainingCategoryKey,
-} from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
-import {
-  drillForCategory,
-  type Pattern,
-} from "../lib/practice-history";
+import type { Pattern } from "../lib/practice-history";
+import { groupBeside, typeLabel } from "../lib/mistake-types";
 const kicker: Record<Pattern["scope"], string> = {
   "this-passage": "Pattern in this passage",
   "earlier-passage": "Pattern in an earlier passage",
@@ -15,53 +9,43 @@ const kicker: Record<Pattern["scope"], string> = {
 };
 export function PatternCard({
   pattern,
+  query,
   sessionId,
-  drillCount,
 }: {
   pattern: Pattern;
+  query: string;
   sessionId: string;
-  drillCount?: number;
 }) {
-  const key = drillForCategory[pattern.category] || "academic-vocabulary";
-  const categoryKey = Object.values(GetTargetedTrainingCategoryKey).find(
-    (value) => value === key,
-  );
-  const missed = pattern.missed.join(",") || undefined;
-  const training = useGetTargetedTraining(
-    sessionId,
-    { categoryKey, missed },
-    { query: { queryKey: ["pattern-drill", sessionId, key, missed], retry: false } },
-  );
-  const count = training.data?.prompts.length || drillCount;
+  const id = `pattern-${pattern.category.replace(/\W+/g, "-")}`;
+  const name = typeLabel(pattern.category);
   return (
     <section
       className={`learner-pattern ${pattern.possible ? "is-possible" : ""}`}
-      aria-labelledby={`pattern-${key}`}
+      aria-labelledby={id}
     >
       <div className="learner-pattern-copy">
         <p className="learner-pattern-kicker">
-          {pattern.possible
-            ? "Possible pattern"
-            : kicker[pattern.scope]}
+          {pattern.possible ? "Possible pattern" : kicker[pattern.scope]}
         </p>
-        <h2 id={`pattern-${key}`}>{pattern.category}</h2>
-        <p className="pattern-evidence">{pattern.evidence}.</p>
+        <h2 id={id}>{name}</h2>
+        <p className="pattern-evidence">
+          {groupBeside(pattern.category)}
+          {pattern.evidence}.
+        </p>
       </div>
       <div className="learner-pattern-action">
         <Link
           className="learner-button"
           data-testid="link-result-training"
-          href={`/training?category=${encodeURIComponent(key)}&pattern=${encodeURIComponent(pattern.category)}&session=${encodeURIComponent(sessionId)}${missed ? `&missed=${encodeURIComponent(missed)}` : ""}`}
+          href={`/training?${query}&session=${encodeURIComponent(sessionId)}`}
         >
-          {pattern.possible
-            ? `Check with ${count || 5} sentences`
-            : `Practise ${pattern.category.toLowerCase()}`}{" "}
+          {pattern.possible ? "Check with 5 sentences" : "Practise 5 sentences"}{" "}
           <ArrowRight size={18} />
         </Link>
         <span>
           {pattern.possible
             ? "If you get them all, we drop it."
-            : `${count || 5} focused sentences`}
+            : "Get all 5 to clear it."}
         </span>
       </div>
     </section>

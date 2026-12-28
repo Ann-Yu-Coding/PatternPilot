@@ -202,3 +202,28 @@ test("a skipped adverb practises the form first, then the spelling", () => {
   assert.equal(title(1), "adverbs in -ly");
   assert.equal(title(2), "spelling -ly endings");
 });
+
+test("a skipped word with a clear ending goes to that ending's type", () => {
+  const type = (word: string) => focusFor(blank(word), "Word retrieval");
+  assert.equal(type("shoppers"), "plural");
+  assert.equal(type("provides"), "agreement");
+  assert.equal(type("reduced"), "past");
+  assert.equal(type("began"), "past-irregular");
+  assert.equal(type("directly"), "adverb-form");
+  assert.equal(type("useful"), "adjective-form");
+  assert.equal(type("ability"), "noun-form");
+  assert.equal(type("store"), "academic-words");
+  assert.equal(type("open"), "academic-words");
+});
+
+test("a drill for one type practises only that type", () => {
+  const missed = [blank("costs"), blank("laid")];
+  for (const group of [1, 2]) {
+    const drill = buildMistakeDrill("verb-inflection", missed, group, "plural")!;
+    assert.equal(drill.learningTitle, "one or more than one");
+    assert.ok(drill.prompts.every((p) => /^(review|focus-plural)-/.test(p.id)));
+  }
+  const skipped = (group: number) =>
+    buildMistakeDrill("academic-vocabulary", [blank("carefully")], group, "adverb-form")!.learningTitle;
+  assert.deepEqual([skipped(1), skipped(2)], ["adverbs in -ly", "spelling -ly endings"]);
+});

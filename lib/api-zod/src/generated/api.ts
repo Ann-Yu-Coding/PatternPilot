@@ -81,6 +81,7 @@ export const SubmitPracticeSessionResponse = zod.object({
   "isCorrect": zod.boolean(),
   "errorCategory": zod.string(),
   "missCategory": zod.union([zod.literal('Grammar ending'),zod.literal('Word form'),zod.literal('Spelling'),zod.literal('Word retrieval'),zod.literal('Context / meaning'),zod.literal(null)]).nullish().describe('Actual-answer diagnosis for practice results; null when correct. Absent on legacy/drill responses.'),
+  "mistakeType": zod.enum(['adverb-form', 'adjective-form', 'le-ly', 'verb-form', 'noun-form', 'plural', 'agreement', 'past', 'past-irregular', 'ing', 'of-on-or', 'and-as-at', 'th-words', 'prepositions', 'connectors', 'reference-words', 'context-clues', 'academic-words', 'spell-ly', 'spell-y-i', 'spell-double', 'spell-e', 'spell-vowels']).optional().describe('The specific skill behind the mistake, after answers are checked. Absent when correct and on drill responses.'),
   "suffix": zod.string(),
   "wordFamily": zod.string(),
   "explanation": zod.string().optional(),
@@ -132,6 +133,7 @@ export const getTargetedTrainingQueryGroupMax = 1000;
 export const GetTargetedTrainingQueryParams = zod.object({
   "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
   "missed": zod.coerce.string().max(getTargetedTrainingQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.'),
+  "mistakeType": zod.enum(['adverb-form', 'adjective-form', 'le-ly', 'verb-form', 'noun-form', 'plural', 'agreement', 'past', 'past-irregular', 'ing', 'of-on-or', 'and-as-at', 'th-words', 'prepositions', 'connectors', 'reference-words', 'context-clues', 'academic-words', 'spell-ly', 'spell-y-i', 'spell-double', 'spell-e', 'spell-vowels']).optional().describe('Practise only this specific type of mistake, using the missed blanks.'),
   "group": zod.coerce.number().int().min(1).max(getTargetedTrainingQueryGroupMax).optional().describe('Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.')
 })
 
@@ -165,6 +167,7 @@ export const submitTrainingDrillQueryGroupMax = 1000;
 export const SubmitTrainingDrillQueryParams = zod.object({
   "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
   "missed": zod.coerce.string().max(submitTrainingDrillQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.'),
+  "mistakeType": zod.enum(['adverb-form', 'adjective-form', 'le-ly', 'verb-form', 'noun-form', 'plural', 'agreement', 'past', 'past-irregular', 'ing', 'of-on-or', 'and-as-at', 'th-words', 'prepositions', 'connectors', 'reference-words', 'context-clues', 'academic-words', 'spell-ly', 'spell-y-i', 'spell-double', 'spell-e', 'spell-vowels']).optional().describe('Practise only this specific type of mistake, using the missed blanks.'),
   "group": zod.coerce.number().int().min(1).max(submitTrainingDrillQueryGroupMax).optional().describe('Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.')
 })
 
@@ -187,6 +190,7 @@ export const SubmitTrainingDrillResponse = zod.object({
   "isCorrect": zod.boolean(),
   "errorCategory": zod.string(),
   "missCategory": zod.union([zod.literal('Grammar ending'),zod.literal('Word form'),zod.literal('Spelling'),zod.literal('Word retrieval'),zod.literal('Context / meaning'),zod.literal(null)]).nullish().describe('Actual-answer diagnosis for practice results; null when correct. Absent on legacy/drill responses.'),
+  "mistakeType": zod.enum(['adverb-form', 'adjective-form', 'le-ly', 'verb-form', 'noun-form', 'plural', 'agreement', 'past', 'past-irregular', 'ing', 'of-on-or', 'and-as-at', 'th-words', 'prepositions', 'connectors', 'reference-words', 'context-clues', 'academic-words', 'spell-ly', 'spell-y-i', 'spell-double', 'spell-e', 'spell-vowels']).optional().describe('The specific skill behind the mistake, after answers are checked. Absent when correct and on drill responses.'),
   "suffix": zod.string(),
   "wordFamily": zod.string(),
   "explanation": zod.string().optional(),

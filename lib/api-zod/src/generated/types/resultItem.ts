@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MistakeType } from './mistakeType';
 import type { ResultItemMissCategory } from './resultItemMissCategory';
 import type { SentencePart } from './sentencePart';
 
@@ -19,6 +20,8 @@ export interface ResultItem {
      * @nullable
      */
   missCategory?: ResultItemMissCategory;
+  /** The specific skill behind the mistake, after answers are checked. Absent when correct and on drill responses. */
+  mistakeType?: MistakeType;
   suffix: string;
   wordFamily: string;
   explanation?: string;

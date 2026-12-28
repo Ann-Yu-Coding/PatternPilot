@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { MistakeType } from './mistakeType';
 import type { SubmitTrainingDrillCategoryKey } from './submitTrainingDrillCategoryKey';
 
 export type SubmitTrainingDrillParams = {
@@ -14,6 +15,10 @@ categoryKey?: SubmitTrainingDrillCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Practise only this specific type of mistake, using the missed blanks.
+ */
+mistakeType?: MistakeType;
 /**
  * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
  * @minimum 1

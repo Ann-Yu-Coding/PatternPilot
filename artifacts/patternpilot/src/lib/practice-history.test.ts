@@ -151,30 +151,30 @@ it("only 5/5 clears the selected category in the latest-five window", () => {
 });
 
 it("actual Spelling diagnoses on Word-form blanks produce a Spelling pattern", async () => {
-  const { missCategory } = await import("./practice-history");
+  const { mistakeTypeOf } = await import("./mistake-types");
   const results = [
     {
       missCategory: "Spelling",
-      errorCategory: "word formation",
-      submitted: "lence",
+      mistakeType: "spell-vowels",
+      fullWord: "resilience",
     },
     {
       missCategory: "Spelling",
-      errorCategory: "adjective ending",
-      submitted: "ble",
+      mistakeType: "spell-vowels",
+      fullWord: "vulnerable",
     },
   ];
   let h = emptyHistory();
   results.forEach((item, i) => {
     h = recordAttempt(
       h,
-      attempt(String(i), String(i), i + 1, [missCategory(item)!]),
+      attempt(String(i), String(i), i + 1, [mistakeTypeOf(item)!]),
     );
   });
-  assert.equal(findPattern(h)?.category, "Spelling");
+  assert.equal(findPattern(h)?.category, "spell-vowels");
   assert.equal(findPattern(h)?.passages, 2);
-  assert.equal(missCategory({ missCategory: null }), null);
-  assert.equal(missCategory({}), null); // Never infer a legacy result's category from its skill.
+  assert.equal(mistakeTypeOf({ fullWord: "a", missCategory: null }), null);
+  assert.equal(mistakeTypeOf({ fullWord: "a" }), null); // Never infer a legacy result's category from its skill.
 });
 
 it("drills use the newest active misses in the category, or the cleared ones on review", () => {

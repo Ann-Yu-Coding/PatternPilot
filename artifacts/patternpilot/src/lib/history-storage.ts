@@ -1,5 +1,6 @@
 import {
   emptyHistory,
+  withSpecificTypes,
   type History,
   type Attempt,
   type DrillLog,
@@ -55,7 +56,11 @@ export function readHistory(): History {
             d.score <= d.total,
         )
       : [];
-    fallback = { attempts, cleared: cleared as Record<string, number>, drills };
+    fallback = withSpecificTypes({
+      attempts,
+      cleared: cleared as Record<string, number>,
+      drills,
+    });
     return fallback;
   } catch {
     return fallback;

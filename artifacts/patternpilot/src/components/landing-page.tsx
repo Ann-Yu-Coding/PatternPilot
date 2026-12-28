@@ -730,10 +730,9 @@ export function LandingPage() {
               See what repeats, and what you’ve cleared.
             </h2>
             <p>
-              Every passage and drill adds to one view: which patterns are still
-              active, how your drills are going, and what to practise next. A
-              100% drill clears a pattern until the same kind of miss comes
-              back.
+              Your mistakes are sorted into five groups, with the exact
+              type under each one. Get all 5 sentences right in a drill to clear a
+              mistake. If you miss it again later, it comes back.
             </p>
           </div>
           <ProgressPreview />

@@ -1,7 +1,10 @@
 import type { PracticeSet, PracticeResult } from "@workspace/api-client-react";
+import { groupOf, isMistakeType, typeFromCategory } from "./mistake-types";
 export type Miss = {
   blankId: string;
+  /** The specific type of mistake; older practice may hold a broad category. */
   errorCategory: string;
+  skipped?: boolean;
   passageId: string;
   timestamp: number;
 };
@@ -39,6 +42,45 @@ export const emptyHistory = (): History => ({
   cleared: {},
   drills: [],
 });
+/**
+ * Give mistakes saved with a broad category their specific type where the
+ * saved answers settle it. Cleared ones keep the name they were cleared under.
+ */
+export function withSpecificTypes(history: History): History {
+  return {
+    ...history,
+    attempts: history.attempts.map((a) => ({
+      ...a,
+      misses: a.misses.map((m) => {
+        const item = a.review?.result?.items?.find((i) => i.blankId === m.blankId);
+        if (!item || isMistakeType(m.errorCategory) || history.cleared[`${a.id}:${m.blankId}`])
+          return m;
+        return {
+          ...m,
+          errorCategory: typeFromCategory(m.errorCategory, item.fullWord),
+          skipped: !item.submitted.trim(),
+        };
+      }),
+    })),
+  };
+}
+/**
+ * Leave out active mistakes from before full answers were saved: without the
+ * word, there is nothing to show or fix. For display only; nothing is deleted.
+ */
+export function withKnownWords(history: History): History {
+  return {
+    ...history,
+    attempts: history.attempts.map((a) => ({
+      ...a,
+      misses: a.misses.filter(
+        (m) =>
+          history.cleared[`${a.id}:${m.blankId}`] ||
+          a.review?.result?.items?.some((i) => i.blankId === m.blankId),
+      ),
+    })),
+  };
+}
 export function latestPassages(history: History): Attempt[] {
   const seen = new Set<string>();
   return [...history.attempts]
@@ -97,11 +139,6 @@ export function finishDrill(
     drills: [...(history.drills || []), { category, score, total, timestamp }],
   };
   return score === 5 && total === 5 ? clearCategory(next, category) : next;
-}
-export function missCategory(item: {
-  missCategory?: string | null;
-}): string | null {
-  return item.missCategory ?? null;
 }
 /** Where the misses behind a pattern happened, seen from the open results. */
 export type PatternScope = "this-passage" | "earlier-passage" | "several";
@@ -184,17 +221,32 @@ export function findPattern(
   return findPatterns(history, currentId)[0] || null;
 }
 
-export const drillForCategory: Record<string, string> = {
+const drillForCategory: Record<string, string> = {
   "Word form": "noun-formation",
   "Grammar ending": "verb-inflection",
+  "Grammar endings": "verb-inflection",
   Spelling: "spelling",
   "Context / meaning": "contextual-prediction",
   "Word retrieval": "academic-vocabulary",
 };
-export const feedbackForCategory: Record<string, string> = {
-  "Word form": "Use the words around the gap to choose the word’s form.",
-  "Grammar ending": "Check who does the action and when it happens.",
-  Spelling: "Check the letters where the beginning meets the ending.",
-  "Context / meaning": "Read the whole sentence before choosing the word.",
-  "Word retrieval": "Try the surrounding sentence when a word holds you up.",
-};
+/** Query string for the drill that practises one type of mistake. */
+export function drillQuery(history: History, type: string): string {
+  const missed = missedBlankIds(history, type);
+  const skipped = latestPassages(history)
+    .flatMap((a) => a.misses)
+    .filter((m) => m.errorCategory === type && missed.includes(m.blankId))
+    .every((m) => m.skipped);
+  // A skipped adverb may be a spelling problem too, so its second group
+  // practises the spelling. The API decides that from the category.
+  const category =
+    type === "adverb-form" && skipped
+      ? "academic-vocabulary"
+      : (drillForCategory[type] ??
+        drillForCategory[groupOf(type)] ??
+        "academic-vocabulary");
+  return new URLSearchParams({
+    category,
+    ...(isMistakeType(type) ? { type } : {}),
+    ...(missed.length ? { missed: missed.join(",") } : {}),
+  }).toString();
+}

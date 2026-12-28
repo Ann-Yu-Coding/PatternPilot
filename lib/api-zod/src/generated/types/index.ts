@@ -18,6 +18,7 @@ export * from './getTargetedTrainingCategoryKey';
 export * from './getTargetedTrainingParams';
 export * from './healthStatus';
 export * from './listAdminQuestionsParams';
+export * from './mistakeType';
 export * from './practiceResult';
 export * from './practiceSession';
 export * from './practiceSessionInput';

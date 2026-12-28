@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { GetTargetedTrainingCategoryKey } from './getTargetedTrainingCategoryKey';
+import type { MistakeType } from './mistakeType';
 
 export type GetTargetedTrainingParams = {
 categoryKey?: GetTargetedTrainingCategoryKey;
@@ -14,6 +15,10 @@ categoryKey?: GetTargetedTrainingCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Practise only this specific type of mistake, using the missed blanks.
+ */
+mistakeType?: MistakeType;
 /**
  * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
  * @minimum 1

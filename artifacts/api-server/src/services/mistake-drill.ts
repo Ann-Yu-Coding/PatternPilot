@@ -35,20 +35,22 @@ function spellingFocus(word: string, lemma: string, pos: string): Focus {
   return "spell-vowels";
 }
 
+function endingFocus(blank: Blank, pos: string, word: string, lemma: string): Focus {
+  if (pos === "noun") return "plural";
+  if (blank.suffix === "ing") return "ing";
+  if (blank.suffix === "ed") return "past";
+  // Forms such as began and heard have no -ed.
+  if (pos === "verb" && word !== lemma && !word.endsWith("s") && word !== "are") return "past-irregular";
+  return "agreement";
+}
+
 /** The specific skill a missed blank needs, given what kind of mistake it was. */
 export function focusFor(blank: Blank, category: MissCategory): Focus {
   const pos = blank.partOfSpeech.trim().toLowerCase();
   const word = blank.fullWord.toLowerCase();
   const lemma = blank.lemma.toLowerCase();
   if (category === "Spelling") return spellingFocus(word, lemma, pos);
-  if (category === "Grammar ending") {
-    if (pos === "noun") return "plural";
-    if (blank.suffix === "ing") return "ing";
-    if (blank.suffix === "ed") return "past";
-    // Forms such as began and heard have no -ed.
-    if (pos === "verb" && word !== lemma && !word.endsWith("s") && word !== "are") return "past-irregular";
-    return "agreement";
-  }
+  if (category === "Grammar ending") return endingFocus(blank, pos, word, lemma);
   if (category === "Word form") {
     if (pos === "adjective") return word.endsWith("le") ? "le-ly" : "adjective-form";
     if (pos === "adverb") return "adverb-form";
@@ -58,21 +60,22 @@ export function focusFor(blank: Blank, category: MissCategory): Focus {
   const lookAlike = lookAlikes.find(([, words]) => words.split(" ").includes(word));
   if (lookAlike) return lookAlike[0];
   if (functionWordFocus[pos]) return functionWordFocus[pos];
-  return category === "Word retrieval" ? "academic-words" : "context-clues";
+  if (category === "Context / meaning") return "context-clues";
+  // A skipped or unrecognised word: a clear ending is what there is to learn.
+  if (word !== lemma && (pos === "verb" || (pos === "noun" && word.endsWith("s")))) return endingFocus(blank, pos, word, lemma);
+  if (pos === "adverb" && word.endsWith("ly")) return "adverb-form";
+  if (pos === "adjective" && blank.suffix) return "adjective-form";
+  if (pos === "noun" && blank.suffix) return "noun-form";
+  return "academic-words";
 }
 
 /**
  * A skipped adverb doesn't say whether the form or the spelling was the
  * problem, so the first group practises the form and the second the spelling.
  */
-function focusForGroup(blank: Blank, category: MissCategory, second: boolean): Focus {
-  if (
-    category === "Word retrieval" &&
-    blank.partOfSpeech.trim().toLowerCase() === "adverb" &&
-    blank.fullWord.toLowerCase().endsWith("ly")
-  )
-    return second ? "spell-ly" : "adverb-form";
-  return focusFor(blank, category);
+function focusForGroup(blank: Blank, category: MissCategory, second: boolean, only?: Focus): Focus {
+  const focus = only ?? focusFor(blank, category);
+  return second && category === "Word retrieval" && focus === "adverb-form" ? "spell-ly" : focus;
 }
 
 type Prompt = LearningContent["prompts"][number];
@@ -118,12 +121,13 @@ function mixed(prompts: Prompt[], seed: string): Prompt[] {
  * One group of five sentences built from the blanks a learner missed: a missed
  * word in a new sentence, then the same type of mistake in other words, with a
  * look-alike. Groups alternate between two sets of sentences. The result
- * depends only on its input, so GET and POST always agree on the same drill.
+ * depends only on its input (`only` keeps it to one type), so GET and POST always agree on the same drill.
  */
 export function buildMistakeDrill(
   key: string | undefined,
   missed: Blank[],
   group = 1,
+  only?: Focus,
 ): LearningContent | null {
   const category = categoryForKey[key as WeaknessKey];
   if (!category || !missed.length) return null;
@@ -131,7 +135,7 @@ export function buildMistakeDrill(
 
   const counts = new Map<Focus, number>();
   for (const blank of missed) {
-    const focus = focusForGroup(blank, category, bank === 1);
+    const focus = focusForGroup(blank, category, bank === 1, only);
     counts.set(focus, (counts.get(focus) ?? 0) + 1);
   }
   const focuses = [...counts].sort((a, b) => b[1] - a[1]).map(([focus]) => focus);

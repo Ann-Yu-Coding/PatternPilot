@@ -150,6 +150,12 @@ paths:
           schema:
             type: string
             maxLength: 1500
+        - name: mistakeType
+          in: query
+          required: false
+          description: Practise only this specific type of mistake, using the missed blanks.
+          schema:
+            $ref: "#/components/schemas/MistakeType"
         - name: group
           in: query
           required: false
@@ -184,6 +190,12 @@ paths:
           schema:
             type: string
             maxLength: 1500
+        - name: mistakeType
+          in: query
+          required: false
+          description: Practise only this specific type of mistake, using the missed blanks.
+          schema:
+            $ref: "#/components/schemas/MistakeType"
         - name: group
           in: query
           required: false
@@ -420,6 +432,9 @@ components:
           type: [string, "null"]
           enum: [Grammar ending, Word form, Spelling, Word retrieval, Context / meaning, null]
           description: Actual-answer diagnosis for practice results; null when correct. Absent on legacy/drill responses.
+        mistakeType:
+          description: The specific skill behind the mistake, after answers are checked. Absent when correct and on drill responses.
+          $ref: "#/components/schemas/MistakeType"
         suffix: { type: string }
         wordFamily: { type: string }
         explanation: { type: string }
@@ -428,6 +443,9 @@ components:
           description: Drill responses only. The full sentence in pieces, with grammar labels for the clue and the answer.
           items:
             $ref: "#/components/schemas/SentencePart"
+    MistakeType:
+      type: string
+      enum: [adverb-form, adjective-form, le-ly, verb-form, noun-form, plural, agreement, past, past-irregular, ing, of-on-or, and-as-at, th-words, prepositions, connectors, reference-words, context-clues, academic-words, spell-ly, spell-y-i, spell-double, spell-e, spell-vowels]
     SentencePart:
       type: object
       required: [text]

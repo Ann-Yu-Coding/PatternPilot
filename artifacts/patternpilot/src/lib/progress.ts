@@ -3,8 +3,7 @@ import {
   type History,
   type DrillLog,
 } from "./practice-history";
-export const drillPercent = (d: DrillLog) =>
-  Math.round((100 * d.score) / d.total);
+import { MISTAKE_GROUPS, groupOf } from "./mistake-types";
 export type ProgressPattern = {
   category: string;
   status: "Pattern" | "Possible pattern" | "Cleared";
@@ -101,4 +100,14 @@ export function progressPatterns(history: History): ProgressPattern[] {
       b.recent - a.recent ||
       a.category.localeCompare(b.category),
   );
+}
+
+/** Active mistakes under their five groups, most misses first. */
+export function mistakeGroups(patterns: ProgressPattern[]) {
+  return MISTAKE_GROUPS.map(({ name }) => {
+    const types = patterns.filter(
+      (p) => p.status !== "Cleared" && groupOf(p.category) === name,
+    );
+    return { name, types, count: types.reduce((n, p) => n + p.count, 0) };
+  }).sort((a, b) => b.count - a.count);
 }

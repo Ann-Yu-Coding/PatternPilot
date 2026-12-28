@@ -31,10 +31,11 @@ import { readHistory, saveHistory } from "../lib/history-storage";
 import {
   recordAttempt,
   findPatterns,
-  missCategory,
-  drillForCategory,
+  drillQuery,
+  withKnownWords,
   type Attempt,
 } from "../lib/practice-history";
+import { groupBeside, mistakeTypeOf, typeLabel } from "../lib/mistake-types";
 import { InlineBlank } from "./inline-blank";
 import { timeLabel, wordChange } from "../lib/learner-review";
 import "../practice.css";
@@ -176,21 +177,13 @@ function AnswerReview({
             <p>From this passage</p>
           </div>
           <ol className="learner-mistakes">
-            {mistakes.map((item, index) => (
+            {mistakes.map((item, index) => {
+              const type = mistakeTypeOf(item);
+              return (
               <li key={item.blankId} className="learner-mistake">
                 <span className="learner-mistake-tag">
                   {String(index + 1).padStart(2, "0")}
-                  {item.missCategory && (
-                    <>
-                      {" · "}
-                      <span title={item.missCategory}>
-                        <span aria-hidden="true">
-                          {typeChipLabel[item.missCategory] ?? item.missCategory}
-                        </span>
-                        <span className="sr-only">{item.missCategory}</span>
-                      </span>
-                    </>
-                  )}
+                  {type && ` · ${groupBeside(type)}${typeLabel(type)}`}
                 </span>
                 <div className="learner-mistake-words">
                   <div>
@@ -218,7 +211,8 @@ function AnswerReview({
                   </p>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </>
       )}
@@ -248,16 +242,6 @@ function AnswerReview({
     </section>
   );
 }
-
-// One-word chip for the "Type" column; the full category stays in the
-// tooltip and for screen readers.
-const typeChipLabel: Record<string, string> = {
-  "Grammar ending": "Grammar",
-  "Word form": "Form",
-  Spelling: "Spelling",
-  "Word retrieval": "Recall",
-  "Context / meaning": "Context",
-};
 
 export function LearnerFlow() {
   const [,navigate] = useLocation();
@@ -291,7 +275,8 @@ export function LearnerFlow() {
   const busy = start.isPending || submit.isPending;
   const paused = clock.runningSince === null;
   const mistakes = result?.items.filter((item) => !item.isCorrect).length || 0;
-  const patterns = result ? findPatterns(history, result.sessionId) : [];
+  const known = withKnownWords(history);
+  const patterns = result ? findPatterns(known, result.sessionId) : [];
   useEffect(() => {
     const sync = () => setHistory(readHistory());
     window.addEventListener("storage", sync);
@@ -400,10 +385,11 @@ export function LearnerFlow() {
               total: nextResult.total,
               elapsed: seconds,
               misses: nextResult.items
-                .filter((item) => !item.isCorrect && missCategory(item) !== null)
+                .filter((item) => !item.isCorrect && mistakeTypeOf(item) !== null)
                 .map((item) => ({
                   blankId: item.blankId,
-                  errorCategory: missCategory(item)!,
+                  errorCategory: mistakeTypeOf(item)!,
+                  skipped: !item.submitted.trim(),
                   passageId: current.id,
                   timestamp,
                 })),
@@ -546,6 +532,7 @@ export function LearnerFlow() {
                       <PatternCard
                         key={pattern.category}
                         pattern={pattern}
+                        query={drillQuery(known, pattern.category)}
                         sessionId={result.sessionId}
                       />
                     ))}

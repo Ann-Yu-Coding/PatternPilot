@@ -43,7 +43,7 @@ async function request(path: string, body?: unknown) {
   assert.ok(response.ok, `${path}: ${response.status}`);
   return response.json();
 }
-const forbidden = new Set(["answer", "fullWord", "lemma", "partOfSpeech", "wordFamily", "root", "suffix", "errorCategory", "missCategory", "linguisticPrefix", "tags", "hint", "explanation"]);
+const forbidden = new Set(["answer", "fullWord", "lemma", "partOfSpeech", "wordFamily", "root", "suffix", "errorCategory", "missCategory", "mistakeType", "linguisticPrefix", "tags", "hint", "explanation"]);
 function assertNoAnswerFields(value: unknown) {
   if (!value || typeof value !== "object") return;
   for (const [key, child] of Object.entries(value)) {
@@ -306,6 +306,7 @@ it("post-submit diagnosis follows the answer while the tested skill is unchanged
       const result = await request(`/practice/sessions/${session.id}/submit`, { answers: set.blanks.map(blank => ({ blankId: blank.id, value: blank.id === b.id ? value : blank.answer })) }) as PracticeResult;
       const item = result.items.find(i => i.blankId === b.id)!;
       assert.equal(item.missCategory, expected);
+      assert.equal(typeof item.mistakeType, expected === null ? "undefined" : "string");
       assert.equal(item.errorCategory, "word formation");
       assert.equal(result.score, expected === null ? 8 : 7);
     }
@@ -337,6 +338,8 @@ it("builds the drill from the learner's missed blanks, hides the answers and gra
     assert.equal(graded.score, 5);
     assert.ok(graded.items.every((item) => item.parts!.some((part) => part.role === "answer")));
     assert.equal((await rawRequest(`${url}&group=0`)).status, 400);
+    assert.equal((await request(`${url}&mistakeType=spell-ly`) as TrainingSet).title, "spelling -ly endings");
+    assert.equal((await rawRequest(`${url}&mistakeType=nope`)).status, 400);
     for (const missed of ["", "nonsense", "set-unknown__b1", "%27;--"]) {
       const general = await request(`/practice/sessions/${id}/training?categoryKey=noun-formation&missed=${missed}`) as TrainingSet;
       assert.equal(general.title, learningContentByWeakness["noun-formation"].learningTitle, missed);

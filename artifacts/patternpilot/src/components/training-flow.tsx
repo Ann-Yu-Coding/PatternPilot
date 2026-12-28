@@ -4,6 +4,7 @@ import { Check, X, ArrowRight } from "lucide-react";
 import {
   getGetTargetedTrainingQueryKey,
   GetTargetedTrainingCategoryKey,
+  MistakeType,
   useGetTargetedTraining,
   useSubmitTrainingDrill,
   useStartPracticeSession,
@@ -11,9 +12,18 @@ import {
 import type { ResultItem, TrainingResult } from "@workspace/api-client-react";
 import { InlineBlank } from "./inline-blank";
 import { LabelledSentence } from "./labelled-sentence";
-import { drillForCategory, finishDrill } from "../lib/practice-history";
+import { finishDrill } from "../lib/practice-history";
+import { groupOf, typeLabel } from "../lib/mistake-types";
 import { readHistory, saveHistory } from "../lib/history-storage";
 import "../practice.css";
+
+const legacyCategories: Record<string, string> = {
+  "noun-formation": "Word form",
+  "verb-inflection": "Grammar ending",
+  spelling: "Spelling",
+  "contextual-prediction": "Context / meaning",
+  "academic-vocabulary": "Word retrieval",
+};
 
 export function TrainingFlow() {
   const params = new URLSearchParams(window.location.search);
@@ -38,16 +48,25 @@ export function TrainingFlow() {
     (k) => k === params.get("category"),
   );
   const missed = params.get("missed") || undefined;
+  const mistakeType = Object.values(MistakeType).find(
+    (type) => type === params.get("type"),
+  );
+  // What this drill is logged and cleared under: the specific type, or the
+  // broad category for practice saved before types existed.
+  const category =
+    mistakeType ??
+    (categoryKey && legacyCategories[categoryKey]) ??
+    "Word form";
   // Each visit starts on the group after the last one practised.
   const [firstGroup] = useState(
     () =>
       (readHistory().drills || []).filter(
-        (drill) => drillForCategory[drill.category] === categoryKey,
+        (drill) => drill.category === category,
       ).length + 1,
   );
   const [extraGroups, setExtraGroups] = useState(0);
   const drillParams = missed
-    ? { categoryKey, missed, group: firstGroup + extraGroups }
+    ? { categoryKey, missed, mistakeType, group: firstGroup + extraGroups }
     : { categoryKey };
   const training = useGetTargetedTraining(sessionId, drillParams, {
     query: {
@@ -68,11 +87,6 @@ export function TrainingFlow() {
   const [rule, setRule] = useState("");
   const prompts = training.data?.prompts || [];
   const prompt = prompts[index];
-  // Derive the category from the API's selected drill, never an arbitrary URL label.
-  const category =
-    Object.entries(drillForCategory).find(
-      ([, key]) => key === training.data?.categoryKey,
-    )?.[0] || "Word form";
   const check = () => {
     if (!prompt || submit.isPending) return;
     submit.mutate(
@@ -201,8 +215,8 @@ export function TrainingFlow() {
             </h1>
             <p>
               {result.score === 5
-                ? `No misses this time. We’ve cleared the current ${category.toLowerCase()} evidence from your patterns.`
-                : "A few to revisit. Your pattern history stays as it is."}
+                ? `No misses this time. We’ve cleared “${typeLabel(category)}” from your mistakes.`
+                : "A few to revisit. These stay on your list for now."}
             </p>
             <div className="drill-choices">
               {missed && extraGroups === 0 && (
@@ -212,16 +226,17 @@ export function TrainingFlow() {
               )}
               <Link
                 className={`learner-button ${missed && extraGroups === 0 ? "secondary" : ""}`}
-                href="/results"
+                href={passageId ? "/dashboard" : "/results"}
               >
-                Back to my answers <ArrowRight size={16} />
+                {passageId ? "Back to progress" : "Back to my answers"}{" "}
+                <ArrowRight size={16} />
               </Link>
             </div>
-            <Link href="/dashboard">View progress</Link>
+            {!passageId && <Link href="/dashboard">View progress</Link>}
           </section>
         ) : (
           <>
-            <p className="learner-eyebrow">{category} practice</p>
+            <p className="learner-eyebrow">{groupOf(category)} practice</p>
             {missed && training.data && (feedback || index > 0) && (
               <p className="drill-focus">Focus: {training.data.title}</p>
             )}

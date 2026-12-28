@@ -1,4 +1,6 @@
 import { classifyAnswer, type MissCategory } from "./classify-answer";
+import { focusFor } from "./mistake-drill";
+import type { Focus } from "../data/drill-sentences";
 import { explainPracticeBlank } from "../data/practice-explanations";
 import type { Blank } from "../data/patternpilot";
 
@@ -14,6 +16,7 @@ export type ScoredBlankItem = {
   isCorrect: boolean;
   errorCategory: string;
   missCategory: MissCategory | null;
+  mistakeType?: Focus;
   suffix: string;
   wordFamily: string;
   explanation: string;
@@ -36,6 +39,7 @@ export function scorePracticeAnswers(
       isCorrect,
       errorCategory: item.errorCategory,
       missCategory,
+      mistakeType: missCategory ? focusFor(item, missCategory) : undefined,
       suffix: item.suffix,
       wordFamily: item.wordFamily,
       explanation: explainPracticeBlank(item),

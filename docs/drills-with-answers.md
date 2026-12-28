@@ -224,7 +224,7 @@ The letters to fill in are **bold**. The labels appear under the words after the
 | Birds save energy <u>by</u> fly**ing** in groups. | preposition + -ing form |
 | Many cities <u>are</u> gro**wing** quickly. | be verb + -ing form |
 
-## 11. Of, on or or
+## 11. “Of”, “on” or “or”
 
 **Group 1**
 
@@ -246,7 +246,7 @@ The letters to fill in are **bold**. The labels appear under the words after the
 | The settlers <u>lived</u> o**n** a small <u>island</u>. | on an island |
 | <u>Most</u> o**f** the seeds fell near the tree. | most of |
 
-## 12. And, as, at or any
+## 12. “And”, “as”, “at” or “any”
 
 **Group 1**
 

@@ -226,7 +226,7 @@ export const focusDrills: Record<Focus, { label: string; groups: [Five, Five] }>
     ],
   },
   "of-on-or": {
-    label: "of, on or or",
+    label: "“of”, “on” or “or”",
     groups: [
       [
         "The success of the crop {depends} [on|depend on] rainfall.",
@@ -245,7 +245,7 @@ export const focusDrills: Record<Focus, { label: string; groups: [Five, Five] }>
     ],
   },
   "and-as-at": {
-    label: "and, as, at or any",
+    label: "“and”, “as”, “at” or “any”",
     groups: [
       [
         "Birds, {bats|noun} [and|and] {insects|noun} can all fly.",

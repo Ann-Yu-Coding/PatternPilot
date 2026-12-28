@@ -86,6 +86,35 @@ export const ResultItemMissCategory = {
   'Context_/_meaning': 'Context / meaning',
 } as const;
 
+export type MistakeType = typeof MistakeType[keyof typeof MistakeType];
+
+
+export const MistakeType = {
+  'adverb-form': 'adverb-form',
+  'adjective-form': 'adjective-form',
+  'le-ly': 'le-ly',
+  'verb-form': 'verb-form',
+  'noun-form': 'noun-form',
+  plural: 'plural',
+  agreement: 'agreement',
+  past: 'past',
+  'past-irregular': 'past-irregular',
+  ing: 'ing',
+  'of-on-or': 'of-on-or',
+  'and-as-at': 'and-as-at',
+  'th-words': 'th-words',
+  prepositions: 'prepositions',
+  connectors: 'connectors',
+  'reference-words': 'reference-words',
+  'context-clues': 'context-clues',
+  'academic-words': 'academic-words',
+  'spell-ly': 'spell-ly',
+  'spell-y-i': 'spell-y-i',
+  'spell-double': 'spell-double',
+  'spell-e': 'spell-e',
+  'spell-vowels': 'spell-vowels',
+} as const;
+
 export type SentencePartRole = typeof SentencePartRole[keyof typeof SentencePartRole];
 
 
@@ -111,6 +140,8 @@ export interface ResultItem {
      * @nullable
      */
   missCategory?: ResultItemMissCategory;
+  /** The specific skill behind the mistake, after answers are checked. Absent when correct and on drill responses. */
+  mistakeType?: MistakeType;
   suffix: string;
   wordFamily: string;
   explanation?: string;
@@ -238,6 +269,10 @@ categoryKey?: GetTargetedTrainingCategoryKey;
  */
 missed?: string;
 /**
+ * Practise only this specific type of mistake, using the missed blanks.
+ */
+mistakeType?: MistakeType;
+/**
  * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
  * @minimum 1
  * @maximum 1000
@@ -267,6 +302,10 @@ categoryKey?: SubmitTrainingDrillCategoryKey;
  * @maxLength 1500
  */
 missed?: string;
+/**
+ * Practise only this specific type of mistake, using the missed blanks.
+ */
+mistakeType?: MistakeType;
 /**
  * Which group of five sentences to practise, starting at 1. Groups alternate between two sets of sentences.
  * @minimum 1
