@@ -96,7 +96,6 @@ a.row-button:focus-visible,
   font: 400 20px/1.4 var(--font-script);
 }
 .mistake-group header span,
-.mistake-group.is-empty h3,
 .mistake-drill {
   color: var(--learner-secondary);
 }
@@ -151,6 +150,13 @@ a.row-button:focus-visible,
 }
 .drill-dots i.is-filled {
   background: var(--learner-green-line);
+}
+.progress-clean {
+  margin: 0;
+  padding: 18px 0;
+  border-top: 1px solid #aeb9b3;
+  color: var(--learner-secondary);
+  font: 16px/1.5 var(--font-hand);
 }
 .mistake-group summary,
 .progress-cleared summary {

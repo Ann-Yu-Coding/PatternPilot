@@ -46,6 +46,8 @@ export function ProgressPage() {
   const cleared = patterns.filter((p) => p.status === "Cleared");
   const drillHref = (type: string) =>
     `/training?${drillQuery(history, type)}&passage=${encodeURIComponent(summary.passages[0]?.passageId ?? "")}`;
+  const groups = mistakeGroups(patterns);
+  const clean = groups.filter((g) => g.count === 0).map((g) => g.name);
   return (
     <LearnerShell progress>
       <div className="progress-view">
@@ -90,7 +92,7 @@ export function ProgressPage() {
               <section className="progress-mistakes">
                 <h2>Your mistakes</h2>
                 {next &&
-                  mistakeGroups(patterns).map((group) => (
+                  groups.filter((g) => g.count > 0).map((group) => (
                     <MistakeGroup
                       key={group.name}
                       name={group.name}
@@ -107,6 +109,12 @@ export function ProgressPage() {
                       }))}
                     />
                   ))}
+                {next && clean.length > 0 && (
+                  <p className="progress-clean">
+                    No misses in{" "}
+                    {new Intl.ListFormat("en-US", { type: "disjunction" }).format(clean)}
+                  </p>
+                )}
                 {cleared.length > 0 && (
                   <details className="progress-cleared">
                     <summary>✓ {cleared.length} cleared</summary>

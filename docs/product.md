@@ -233,7 +233,7 @@ It answers two questions: what kinds of mistakes do I make, and what should I pr
 - **Practise next** (mint card): the type with the most active misses, its group and **Practise 5 sentences**. With nothing active: *Try another passage*.
 - **Your mistakes:** the five groups, most misses first. Left: the group with its miss count underneath. Middle: only the types the learner missed (three, then *N more types*). No example words. The last drill shows beside the type as five dots (*3 of 5*). Right: **Practise →**. Light lines separate types, running from the type to its button; darker full-width lines separate groups.
 - **Buttons on this page:** the standard under *Components*. Primary (the main next step) = green fill with white text. Secondary (**Practise →**, **Review →**) = white fill with a gray border and ink text. Both have a 3px bottom edge. No text links.
-- **Groups without misses and cleared types:** A group without misses says *No misses*. Cleared types fold into *✓ N cleared* with **Review →**. No *Pattern* / *Possible pattern* labels here.
+- **Groups without misses and cleared types:** Groups without misses share one quiet line at the end, such as *No misses in Word form, Small words, or Spelling*. Cleared types fold into *✓ N cleared* with **Review →**. No *Pattern* / *Possible pattern* labels here.
 - **Drill results:** one chart of the last 12 drills, scored out of 5, with a dotted line at 5 of 5. Learners choose a type to see it as the green line; other drills are gray dots. Hidden until a drill exists.
 - **Passages:** newest first; title, group · date, *7 of 10* and **Review**.
 - **Empty state:** *"Finish a passage to see your mistakes here."*, **Start practice**, and a labelled example, also used on the homepage.

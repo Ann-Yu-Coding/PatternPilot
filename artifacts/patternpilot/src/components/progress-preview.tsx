@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import "../progress.css";
 
 const misses = (count: number) =>
-  count === 0 ? "No misses" : `${count} ${count === 1 ? "miss" : "misses"}`;
+  `${count} ${count === 1 ? "miss" : "misses"}`;
 
 /** The one thing to practise next. */
 export function NextCard({
@@ -96,7 +96,7 @@ export function MistakeGroup({
 }) {
   const more = rows.slice(ROWS_SHOWN);
   return (
-    <section className={`mistake-group ${count ? "" : "is-empty"}`}>
+    <section className="mistake-group">
       <header>
         <h3>{name}</h3>
         <span>{misses(count)}</span>
