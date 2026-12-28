@@ -43,6 +43,25 @@ export function latestPassages(history: History): Attempt[] {
       return true;
     });
 }
+/**
+ * Blanks missed in one category across the last five passages, newest first.
+ * Drills are built from these. Once a category is cleared, its earlier misses
+ * are used, so reviewing it still practises the same words.
+ */
+export function missedBlankIds(history: History, category: string): string[] {
+  const misses = latestPassages(history)
+    .slice(0, 5)
+    .flatMap((a) =>
+      a.misses
+        .filter((m) => m.errorCategory === category)
+        .map((m) => ({
+          blankId: m.blankId,
+          active: !history.cleared[`${a.id}:${m.blankId}`],
+        })),
+    );
+  const active = misses.filter((m) => m.active);
+  return (active.length ? active : misses).map((m) => m.blankId).slice(0, 10);
+}
 export function recordAttempt(history: History, attempt: Attempt): History {
   return {
     ...history,
@@ -85,6 +104,7 @@ export type Pattern = {
   passages: number;
   possible: boolean;
   evidence: string;
+  missed: string[];
 };
 export function findPatterns(history: History, currentId?: string): Pattern[] {
   const window = latestPassages(history).slice(0, 5);
@@ -128,6 +148,7 @@ export function findPatterns(history: History, currentId?: string): Pattern[] {
     passages: g.passages.size,
     possible: !qualifying.length,
     evidence: `${g.count} similar ${g.count === 1 ? "miss" : "misses"} across ${g.passages.size} ${g.passages.size === 1 ? "passage" : "passages"}`,
+    missed: missedBlankIds(history, category),
   }));
 }
 // Compatibility helper for summaries that have room for only the first pattern.

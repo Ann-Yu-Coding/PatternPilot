@@ -23,6 +23,6 @@ it("counts unique completed passages, keeps retries free and follows seeded orde
   h = recordAttempt(h, a("3", "set-tidal-flats"));
   assert.equal(remainingFree(h), 0);
   assert.equal(canOpenPassage(h, "set-stuck-songs"), true);
-  assert.equal(canOpenPassage(h, "set-water-clocks"), false);
-  assert.equal(nextPassageId(h), "set-water-clocks");
+  assert.equal(canOpenPassage(h, "set-salt"), false);
+  assert.equal(nextPassageId(h), "set-salt");
 });

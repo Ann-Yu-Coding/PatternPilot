@@ -1031,6 +1031,7 @@
 .drill-segments .active { background:var(--learner-green); }
 .drill-main { max-width:650px; margin:auto; padding:44px 24px 28px; min-height:calc(100dvh - 65px); display:flex; flex-direction:column; align-items:stretch; }
 .drill-sentence { font-family:var(--font-question); font-size:30px; line-height:1.8; margin:24px 0 32px; }
+.drill-focus { font-family:var(--font-hand), Arial, sans-serif; color:var(--learner-secondary); font-size:16px; line-height:1.6; margin:8px 0 0; }
 .drill-feedback { border-top:1px solid var(--learner-line); padding-top:20px; }
 .drill-feedback h2 { display:flex; align-items:center; gap:8px; color:var(--learner-green); font-size:17px; font-weight:600; margin:0 0 8px; }
 .drill-feedback p, .drill-complete p { font-family:var(--font-hand); color:var(--learner-secondary); font-size:17px; line-height:1.6; }

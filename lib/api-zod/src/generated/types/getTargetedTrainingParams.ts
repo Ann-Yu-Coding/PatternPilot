@@ -9,4 +9,9 @@ import type { GetTargetedTrainingCategoryKey } from './getTargetedTrainingCatego
 
 export type GetTargetedTrainingParams = {
 categoryKey?: GetTargetedTrainingCategoryKey;
+/**
+ * Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.
+ * @maxLength 1500
+ */
+missed?: string;
 };

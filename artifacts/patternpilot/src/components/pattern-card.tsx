@@ -21,10 +21,11 @@ export function PatternCard({
   const categoryKey = Object.values(GetTargetedTrainingCategoryKey).find(
     (value) => value === key,
   );
+  const missed = pattern.missed.join(",") || undefined;
   const training = useGetTargetedTraining(
     sessionId,
-    { categoryKey },
-    { query: { queryKey: ["pattern-drill", sessionId, key], retry: false } },
+    { categoryKey, missed },
+    { query: { queryKey: ["pattern-drill", sessionId, key, missed], retry: false } },
   );
   const count = training.data?.prompts.length || drillCount;
   return (
@@ -45,7 +46,7 @@ export function PatternCard({
         <Link
           className="learner-button"
           data-testid="link-result-training"
-          href={`/training?category=${encodeURIComponent(key)}&pattern=${encodeURIComponent(pattern.category)}&session=${encodeURIComponent(sessionId)}`}
+          href={`/training?category=${encodeURIComponent(key)}&pattern=${encodeURIComponent(pattern.category)}&session=${encodeURIComponent(sessionId)}${missed ? `&missed=${encodeURIComponent(missed)}` : ""}`}
         >
           {pattern.possible
             ? `Check with ${count || 5} sentences`

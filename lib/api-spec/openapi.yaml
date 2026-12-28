@@ -143,6 +143,13 @@ paths:
           schema:
             type: string
             enum: [noun-formation, suffix-recognition, word-family, spelling, function-words, verb-inflection, part-of-speech, academic-vocabulary, contextual-prediction]
+        - name: missed
+          in: query
+          required: false
+          description: Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.
+          schema:
+            type: string
+            maxLength: 1500
       responses:
         "200":
           description: Targeted learning content and drill
@@ -162,6 +169,13 @@ paths:
           schema:
             type: string
             enum: [noun-formation, suffix-recognition, word-family, spelling, function-words, verb-inflection, part-of-speech, academic-vocabulary, contextual-prediction]
+        - name: missed
+          in: query
+          required: false
+          description: Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.
+          schema:
+            type: string
+            maxLength: 1500
       requestBody:
         required: true
         content:

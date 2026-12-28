@@ -118,8 +118,13 @@ export const GetTargetedTrainingParams = zod.object({
   "sessionId": zod.coerce.string()
 })
 
+export const getTargetedTrainingQueryMissedMax = 1500;
+
+
+
 export const GetTargetedTrainingQueryParams = zod.object({
-  "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional()
+  "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
+  "missed": zod.coerce.string().max(getTargetedTrainingQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.')
 })
 
 export const GetTargetedTrainingResponse = zod.object({
@@ -143,8 +148,13 @@ export const SubmitTrainingDrillParams = zod.object({
   "sessionId": zod.coerce.string()
 })
 
+export const submitTrainingDrillQueryMissedMax = 1500;
+
+
+
 export const SubmitTrainingDrillQueryParams = zod.object({
-  "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional()
+  "categoryKey": zod.enum(['noun-formation', 'suffix-recognition', 'word-family', 'spelling', 'function-words', 'verb-inflection', 'part-of-speech', 'academic-vocabulary', 'contextual-prediction']).optional(),
+  "missed": zod.coerce.string().max(submitTrainingDrillQueryMissedMax).optional().describe('Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.')
 })
 
 export const SubmitTrainingDrillBody = zod.object({

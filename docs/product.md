@@ -2,7 +2,7 @@
 
 This is the single source of truth for product decisions. Every tool (Codex, ChatGPT, Claude) and every contributor reads this before working. **Whenever a decision is made anywhere, update this file.**
 
-Last updated: 2026-12-23 (passages rebuilt from the construction rules)
+Last updated: 2026-12-28 (32 passages; one answer per blank; drills built from the actual mistakes)
 
 ---
 
@@ -49,7 +49,7 @@ A practice tool for the **"Complete the Words"** task in the new TOEFL format. L
    - Test the full flow on the live link: practice → results → targeted drill → progress → waitlist.
 
 ### Out of scope for v0.2
-- More than 3 passages
+- More than 32 passages (raised from 3 by the owner on 2026-12-28)
 - Real payments (see §8). The paywall screen exists but its button goes to a waitlist or pre-order page.
 - User accounts, beyond what the learning loop needs (practice history and the free-passage count live in the browser for v0.2)
 - New backend features or infrastructure, except the minimal hosting in scope item 7
@@ -81,6 +81,8 @@ Then write a **completely new passage** from the blueprint, with new sentences a
 - 4–5 sentences, on a new topic. Check the topic list of the local practice collection first: the same subject with the same facts is too close, even when every sentence is new. Keep the first and last sentence left whole.
 - Exactly 10 blanks, starting in sentence 2, on every other word. One-letter words are skipped; names, numbers and hyphenated words are never blanked.
 - The visible prefix is the first half of the word, rounded down.
+- **One answer per blank** (2026-12-28). A learner must be able to work out each word from the grammar and logic of the passage. List the dictionary words with the same first letters and length, and rewrite the blank if another one fits. Watch for these/those, tense pairs (pays/paid) and near-synonyms. The same rule applies to drill sentences. **Exception:** keep a word that the collection blanks in the same way, even if a rival is possible (*transmit*, *This* + noun, *various*, *their*). Learners will meet it in that form.
+- **Topics and words** (2026-12-28): reuse words that are often blanked across one of the collection's 8 topics, mixed from many passages. Never rebuild the blanks, facts or sentence order of a single original.
 - These rules come from a TOEFL-*style* collection, not from ETS. Never describe the passages as official or as real TOEFL questions.
 
 Every blank must fill in the existing fields: `prefix`, `correctAnswer`, `fullWord`, `lemma`, `partOfSpeech`, `wordFamily`, `root`, `linguisticPrefix`, `suffix`, `errorCategory`, `tags`.
@@ -119,6 +121,13 @@ Check the rules in the order shown. The first match wins.
 
 **Targeted practice:**
 - Each pattern maps to a `weakness_categories` row: a short explanation (what the pattern is, and the signal to look for in the passage) and a **5-item drill** from `targeted_drills`.
+- **The drill follows the specific mistake** (decided 2026-12-28). It is built from the blanks missed in that category, newest first:
+  - Grammar ending: plural nouns, subject and verb, past forms, or -ing forms.
+  - Word form: noun, adjective, adverb or verb, whichever the sentence needed.
+  - Spelling: tricky spellings.
+  - Word retrieval and Context / meaning: prepositions, linking words, or reference words for small words; otherwise academic words or sentence clues.
+  - At least three sentences practise that skill. Up to two bring back missed words in new sentences.
+  - The fixed set in `targeted_drills` is the fallback. New passages need a review sentence for each blanked content word in `data/drill-sentences.ts`.
 - Diagnosis text must be concrete, e.g., *"You recognized the meaning. The ending was the signal: after a singular subject, look for the third-person -s."*
 
 ## 6. Admin and question management
@@ -295,6 +304,10 @@ Order: summary → Patterns & practice (table, then one drill-accuracy chart) �
 
 - Targeted practice shows one sentence at a time. Checking an item returns only that item’s feedback; final grading uses all five answers. Untouched legacy seed drills are upgraded to the five-item editorial catalog at read time while keeping existing IDs. Custom database content is preserved and a custom drill with fewer than five items is unavailable until completed.
 | 2026-12-23 | The three learner passages are replaced by new originals (*Life on the tidal flats*, *Why songs get stuck in your head*, *Telling time with water*) built from the construction rules in §4: 10 blanks instead of 8, on every other word. The first three stay in the database but are no longer shown | Practice should feel like the TOEFL task without copying or rewording real questions. Still three passages, so the v0.2 scope is unchanged |
+| 2026-12-28 | 30 more original passages (32 in total): 24 cover the collection's 8 topics, three each, and reuse its common blank words. The free limit stays at 2 | Owner wants practice close to the real task; approved by the owner on 2026-12-28 |
+| 2026-12-28 | Every blank must have a single answer that grammar and logic can give. *Telling time with water* is no longer shown, because "used th__" allowed both *them* and *this* | Learners shouldn't lose points for a reasonable answer |
+| 2026-12-28 | Exception to the single-answer rule: a blank the collection uses in the same way stays | Practice should match the real task; only ambiguity caused by our own writing needs fixing |
+| 2026-12-28 | Drills are built from the learner's actual missed blanks instead of five fixed sentences per category | A missed adverb used to get noun practice, and a missed plural got verb practice |
 
 ## 11. Open questions
 

@@ -11,7 +11,7 @@ Goal, from [product.md](product.md) §3: **5 real TOEFL learners** try the loop 
 
 **Send testers this link:** `https://patternpilot.onrender.com/practice` (replace it with your own domain once that is connected).
 
-## The three passages, with answers
+## The passages testers see first, with answers
 
 **1. Life on the tidal flats** (Environmental science)
 > Tidal flats are wide areas of mud and sand that the sea usually covers twice a day. These reg**ular** movements o**f** water ca**rry** nutrients in**to** shallow ba**ys** and sup**port** a rich comm**unity** of sm**all** animals. Wh**en** the wa**ter** retreats, birds arrive to feed on the exposed mud. The flats also slow down waves and help protect nearby towns from storms.
@@ -19,10 +19,9 @@ Goal, from [product.md](product.md) §3: **5 real TOEFL learners** try the loop 
 **2. Why songs get stuck in your head** (Psychology)
 > Many people have had a short piece of music repeat in their minds for hours. This com**mon** experience usu**ally** involves a sim**ple** melody th**at** listeners ha**ve** heard rece**ntly**. Researchers sug**gest** that repe**ated** exposure a**nd** emotional memo**ries** can both trigger the effect. The tune often returns when the mind is wandering, for example during a walk or a routine task. For most people, the experience is harmless and fades without any effort.
 
-**3. Telling time with water** (History)
-> Before mechanical clocks existed, many ancient societies measured time by watching water flow. Simple conta**iners** released liq**uid** gradually thr**ough** a narrow ope**ning**, while care**fully** placed mark**ings** showed t**he** passing ho**urs**. Officials frequ**ently** used th**em** to limit speeches in the courts of ancient Athens. Water clocks were not perfect, because the flow changed as the water level fell and as the temperature shifted. Even so, they remained useful for centuries, especially at night when sundials could not work.
+Testers see passages 1 and 2 for free unless they pick another from the menu. The rest sit behind the free limit.
 
-Testers see passages 1 and 2 for free. Passage 3 sits behind the free limit.
+All other passages, with answers: [passages-with-answers.md](passages-with-answers.md).
 
 Check: is every sentence true, does it read naturally, and does only one word fit each blank?
 

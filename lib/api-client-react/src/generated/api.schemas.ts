@@ -216,6 +216,11 @@ export interface QuestionImportResult {
 
 export type GetTargetedTrainingParams = {
 categoryKey?: GetTargetedTrainingCategoryKey;
+/**
+ * Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.
+ * @maxLength 1500
+ */
+missed?: string;
 };
 
 export type GetTargetedTrainingCategoryKey = typeof GetTargetedTrainingCategoryKey[keyof typeof GetTargetedTrainingCategoryKey];
@@ -235,6 +240,11 @@ export const GetTargetedTrainingCategoryKey = {
 
 export type SubmitTrainingDrillParams = {
 categoryKey?: SubmitTrainingDrillCategoryKey;
+/**
+ * Comma-separated IDs of the blanks the learner missed in this category, most recent first. Builds the drill from those mistakes.
+ * @maxLength 1500
+ */
+missed?: string;
 };
 
 export type SubmitTrainingDrillCategoryKey = typeof SubmitTrainingDrillCategoryKey[keyof typeof SubmitTrainingDrillCategoryKey];

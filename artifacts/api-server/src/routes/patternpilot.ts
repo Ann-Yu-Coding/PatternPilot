@@ -30,6 +30,7 @@ import {
 import { diagnoseAttempts, getLearningContent, toTrainingSet } from "../services/diagnosis";
 import { getStoredContentForWeaknesses, getStoredLearningContent } from "../services/learning-content-repository";
 import { scorePracticeAnswers } from "../services/practice-scoring";
+import { buildMistakeDrill } from "../services/mistake-drill";
 
 const router: IRouter = Router();
 
@@ -43,6 +44,21 @@ const toPublicSet = (set: PracticeSet) => ({
   passage: set.passage,
   blanks: set.blanks.map(({ id, order, prefix, missingLength }) => ({ id, order, prefix, missingLength })),
 });
+
+const MAX_MISSED_BLANKS = 10;
+
+/** The drill for the blanks a learner missed, or the general category drill. */
+async function drillFor(categoryKey: string | undefined, missed: string | undefined) {
+  const ids = [...new Set((missed ?? "").split(",").filter((id) => /^[\w-]+__[\w-]+$/.test(id)))]
+    .slice(0, MAX_MISSED_BLANKS);
+  if (ids.length) {
+    const sets = await readQuestions({ ids: [...new Set(ids.map((id) => id.slice(0, id.lastIndexOf("__"))))] });
+    const byId = new Map(sets.flatMap((set) => set.blanks).map((blank) => [blank.id, blank]));
+    const drill = buildMistakeDrill(categoryKey, ids.flatMap((id) => byId.get(id) ?? []));
+    if (drill) return drill;
+  }
+  return getStoredLearningContent(categoryKey);
+}
 
 router.get("/practice/sets", async (_req, res) => {
   res.json(ListPracticeSetsResponse.parse(await listPublicQuestions()));
@@ -119,8 +135,8 @@ router.post("/practice/sessions/:sessionId/training", async (req, res) => {
     res.status(404).json({ error: "Session not found" });
     return;
   }
-  const { categoryKey } = SubmitTrainingDrillQueryParams.parse(req.query);
-  const drill = await getStoredLearningContent(categoryKey || session.weaknessKey);
+  const { categoryKey, missed } = SubmitTrainingDrillQueryParams.parse(req.query);
+  const drill = await drillFor(categoryKey || session.weaknessKey, missed);
   const answers = body.answers;
   const selected = body.itemId ? drill.prompts.filter(p => p.id === body.itemId) : drill.prompts;
   if (!selected.length) { res.status(400).json({ error: "Unknown drill item" }); return; }
@@ -157,8 +173,8 @@ router.get("/practice/sessions/:sessionId/training", async (req, res) => {
     res.status(404).json({ error: "Session not found" });
     return;
   }
-  const { categoryKey } = GetTargetedTrainingQueryParams.parse(req.query);
-  const training = toTrainingSet(await getStoredLearningContent(categoryKey || session.weaknessKey));
+  const { categoryKey, missed } = GetTargetedTrainingQueryParams.parse(req.query);
+  const training = toTrainingSet(await drillFor(categoryKey || session.weaknessKey, missed));
   res.json(GetTargetedTrainingResponse.parse(training));
 });
 

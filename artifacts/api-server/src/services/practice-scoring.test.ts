@@ -21,7 +21,7 @@ it("gives each original blank specific feedback for both correct and missing ans
       explanations.add(item.explanation);
     });
   }
-  assert.equal(explanations.size, 54);
+  assert.equal(explanations.size, 354);
 });
 
 it("does not reuse original feedback when an answer is edited", () => {

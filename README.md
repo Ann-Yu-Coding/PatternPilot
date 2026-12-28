@@ -42,7 +42,7 @@ This starts Postgres 17 on `127.0.0.1:5432` with user `patternpilot`, password `
 psql -d postgres -c "CREATE ROLE patternpilot LOGIN CREATEDB PASSWORD 'local-development-only';" -c "CREATE DATABASE patternpilot OWNER patternpilot;"
 ```
 
-### 3. Run migrations and seed the three passages
+### 3. Run migrations and seed the passages
 
 ```bash
 export DATABASE_URL='postgres://patternpilot:local-development-only@127.0.0.1:5432/patternpilot'
@@ -50,7 +50,7 @@ pnpm --filter @workspace/db migrate
 pnpm --filter @workspace/api-server seed:questions
 ```
 
-The first seed prints `{ inserted: 6, existing: 0 }`. Both commands are safe to repeat: a second seed prints `{ inserted: 0, existing: 6 }` and doesn't overwrite anything.
+The first seed prints `{ inserted: 36, existing: 0 }`. Both commands are safe to repeat: a second seed prints `{ inserted: 0, existing: 36 }` and doesn't overwrite anything.
 
 ### 4. Start the API (terminal 1)
 

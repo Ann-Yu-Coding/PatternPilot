@@ -67,7 +67,8 @@ The final build includes workspace typechecking. API tests cover all public pass
 - History/free limits are browser-local and can be reset or bypassed by clearing storage. They are a v0.2 product gate, not payment entitlement enforcement. If localStorage is unavailable, only the current page's in-memory fallback survives.
 - All passage attempts remain in Progress. Drill scores are displayed at completion but do not create a separate persistent drill timeline.
 - Unsubmitted passage/drill drafts are not restored on refresh. Completed passage review is tab-scoped; broader history is localStorage. API sessions are transient: after an API restart, complete a fresh passage attempt before starting its drill.
-- The same fixed five built-in sentences are reused for each category. Untouched old seed drills receive the revised content at read time, retaining stored IDs. Custom content is preserved; custom sets shorter than five require an editorial update before the drill is available. No passage text was rewritten.
+- Since 2026-12-28 a drill is built from the blanks the learner missed (`services/mistake-drill.ts`). The fixed five sentences per category are the fallback when no missed blanks are sent, and the manual drill checks above describe that fallback.
+- The same fixed five fallback sentences are reused for each category. Untouched old seed drills receive the revised content at read time, retaining stored IDs. Custom content is preserved; custom sets shorter than five require an editorial update before the drill is available. No passage text was rewritten.
 - Annual pricing, accounts/cross-device sync, real payments, email sending and device/screen-reader QA remain outside these steps.
 
 ## Current passages: correct answers for manual checks (2026-12-23)

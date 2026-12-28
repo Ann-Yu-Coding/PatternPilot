@@ -36,12 +36,13 @@ export function TrainingFlow() {
   const categoryKey = Object.values(GetTargetedTrainingCategoryKey).find(
     (k) => k === params.get("category"),
   );
+  const missed = params.get("missed") || undefined;
   const training = useGetTargetedTraining(
     sessionId,
-    { categoryKey },
+    { categoryKey, missed },
     {
       query: {
-        queryKey: getGetTargetedTrainingQueryKey(sessionId, { categoryKey }),
+        queryKey: getGetTargetedTrainingQueryKey(sessionId, { categoryKey, missed }),
         enabled: !!sessionId,
         retry: false,
       },
@@ -67,7 +68,7 @@ export function TrainingFlow() {
     submit.mutate(
       {
         sessionId,
-        params: { categoryKey },
+        params: { categoryKey, missed },
         data: {
           itemId: prompt.id,
           answers: [{ blankId: prompt.id, value: answers[prompt.id] || "" }],
@@ -93,7 +94,7 @@ export function TrainingFlow() {
     submit.mutate(
       {
         sessionId,
-        params: { categoryKey },
+        params: { categoryKey, missed },
         data: {
           answers: prompts.map((p) => ({
             blankId: p.id,
@@ -183,6 +184,9 @@ export function TrainingFlow() {
         ) : (
           <>
             <p className="learner-eyebrow">{category} practice</p>
+            {missed && training.data && (
+              <p className="drill-focus">Focus: {training.data.title}</p>
+            )}
             <p className="drill-sentence">
               {before}
               {feedback ? (

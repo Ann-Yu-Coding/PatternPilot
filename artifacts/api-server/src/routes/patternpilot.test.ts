@@ -125,7 +125,7 @@ describe("Postgres question durability", () => {
   it("preserves seed payloads/order and is insert-only on repeated seeding", async () => {
     const { readQuestions, seedQuestions } = await import("../services/question-repository");
     assert.deepEqual(await readQuestions({ ids: practiceSets.map(s => s.id) }), practiceSets);
-    assert.deepEqual(await seedQuestions(practiceSets), { inserted: 0, existing: 6 });
+    assert.deepEqual(await seedQuestions(practiceSets), { inserted: 0, existing: 36 });
     const { pool } = await import("@workspace/db");
     try {
       await pool.query("UPDATE questions SET title = 'Edited title' WHERE public_id = 'set-ecology'");
@@ -310,4 +310,27 @@ it("post-submit diagnosis follows the answer while the tested skill is unchanged
       assert.equal(result.score, expected === null ? 8 : 7);
     }
   } finally { sessions.delete(session.id); }
+});
+
+it("builds the drill from the learner's missed blanks, hides the answers and grades the same drill", async () => {
+  const id = `missed-${randomUUID()}`;
+  sessions.set(id, { id, setIds: [], startedAt: new Date().toISOString(), weaknessKey: "noun-formation" });
+  try {
+    const blanks = practiceSets.find((set) => set.id === "set-self-service")!.blanks;
+    const directly = blanks.find((blank) => blank.fullWord === "directly")!;
+    const url = `/practice/sessions/${id}/training?categoryKey=noun-formation&missed=${directly.id}`;
+    const training = await request(url) as TrainingSet;
+    assertNoAnswerFields(training);
+    assert.equal(training.title, "adverbs in -ly");
+    assert.equal(training.prompts.length, 5);
+    assert.ok(training.prompts.some((prompt) => prompt.id === `review-${directly.id}`));
+    assert.ok(!JSON.stringify(training).includes("directly"));
+    const { buildMistakeDrill } = await import("../services/mistake-drill");
+    const answers = buildMistakeDrill("noun-formation", [directly])!.prompts.map((p) => ({ blankId: p.id, value: p.answer }));
+    assert.equal((await request(url, { answers }) as TrainingResult).score, 5);
+    for (const missed of ["", "nonsense", "set-unknown__b1", "%27;--"]) {
+      const general = await request(`/practice/sessions/${id}/training?categoryKey=noun-formation&missed=${missed}`) as TrainingSet;
+      assert.equal(general.title, learningContentByWeakness["noun-formation"].learningTitle, missed);
+    }
+  } finally { sessions.delete(id); }
 });

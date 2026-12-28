@@ -8,7 +8,7 @@ PatternPilot runs on **Render**, region **Singapore** (the closest Render region
 
 **Total: about US$13/month, plus the domain (about US$10–15/year).**
 
-On every deploy, Render builds the image and then runs the **pre-deploy step** (migrate the database, then seed the 3 passages). Both are safe to repeat. Only after they succeed does Render switch traffic to the new version, after `/api/healthz` responds. If the pre-deploy step fails, the old version keeps running.
+On every deploy, Render builds the image and then runs the **pre-deploy step** (migrate the database, then seed the passages). Both are safe to repeat. Only after they succeed does Render switch traffic to the new version, after `/api/healthz` responds. If the pre-deploy step fails, the old version keeps running.
 
 > Restarting or redeploying ends any practice session that is in progress, because sessions live in server memory. Learners' history is safe (it is stored in their browser). Avoid deploying while a learner test is in progress.
 
@@ -28,7 +28,7 @@ Rollback changes the code, not the database. If the bad deploy included a databa
 
 ## Read logs
 
-Render dashboard → `patternpilot` → **Logs**. You can search and filter by time. Pre-deploy (migration and seed) output is in **Events** → the deploy → its log. A healthy start logs `Server listening`; a seed line looks like `{ inserted: 0, existing: 6 }`.
+Render dashboard → `patternpilot` → **Logs**. You can search and filter by time. Pre-deploy (migration and seed) output is in **Events** → the deploy → its log. A healthy start logs `Server listening`; a seed line looks like `{ inserted: 0, existing: 36 }`.
 
 ## Back up the database
 

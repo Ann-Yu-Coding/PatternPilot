@@ -4,7 +4,7 @@ import { useListPracticeSets } from "@workspace/api-client-react";
 import { LearnerShell } from "./learner-shell";
 import { ProgressPreview, ProgressTotals, NextStep } from "./progress-preview";
 import { readHistory } from "../lib/history-storage";
-import { drillForCategory, type DrillLog } from "../lib/practice-history";
+import { drillForCategory, missedBlankIds, type DrillLog } from "../lib/practice-history";
 import {
   progressSummary,
   progressPatterns,
@@ -213,7 +213,7 @@ export function ProgressPage() {
   const patterns = progressPatterns(history);
   const nextPattern = patterns.find((p) => p.status !== "Cleared");
   const drillHref = (category: string) =>
-    `/training?category=${drillForCategory[category]}&passage=${encodeURIComponent(summary.passages[0]?.passageId ?? "")}`;
+    `/training?category=${drillForCategory[category]}&passage=${encodeURIComponent(summary.passages[0]?.passageId ?? "")}&missed=${encodeURIComponent(missedBlankIds(history, category).join(","))}`;
   return (
     <LearnerShell progress>
       <div className="progress-view">

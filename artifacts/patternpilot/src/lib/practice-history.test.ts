@@ -8,6 +8,7 @@ import {
   finishDrill,
   clearCategory,
   latestPassages,
+  missedBlankIds,
   type Attempt,
 } from "./practice-history";
 function attempt(
@@ -44,6 +45,7 @@ it("finds a repeated category within one passage", () => {
     passages: 1,
     possible: false,
     evidence: "2 similar misses across 1 passage",
+    missed: ["a-0", "a-1"],
   });
 });
 it("finds a pattern across passages", () => {
@@ -172,4 +174,17 @@ it("actual Spelling diagnoses on Word-form blanks produce a Spelling pattern", a
   assert.equal(findPattern(h)?.passages, 2);
   assert.equal(missCategory({ missCategory: null }), null);
   assert.equal(missCategory({}), null); // Never infer a legacy result's category from its skill.
+});
+
+it("drills use the newest active misses in the category, or the cleared ones on review", () => {
+  let h = recordAttempt(
+    emptyHistory(),
+    attempt("1", "a", 10, ["Spelling", "Word form"]),
+  );
+  h = recordAttempt(h, attempt("2", "b", 20, ["Word form"]));
+  assert.deepEqual(missedBlankIds(h, "Word form"), ["b-0", "a-1"]);
+  h = clearCategory(h, "Word form");
+  assert.deepEqual(missedBlankIds(h, "Word form"), ["b-0", "a-1"]);
+  h = recordAttempt(h, attempt("3", "c", 30, ["Word form"]));
+  assert.deepEqual(missedBlankIds(h, "Word form"), ["c-0"]);
 });
