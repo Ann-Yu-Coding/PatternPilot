@@ -3,7 +3,7 @@ import {
   type History,
   type DrillLog,
 } from "./practice-history";
-import { MISTAKE_GROUPS, groupOf } from "./mistake-types";
+import { MISTAKE_GROUPS, groupOf, typeLabel } from "./mistake-types";
 export type ProgressPattern = {
   category: string;
   status: "Pattern" | "Possible pattern" | "Cleared";
@@ -110,4 +110,27 @@ export function mistakeGroups(patterns: ProgressPattern[]) {
     );
     return { name, types, count: types.reduce((n, p) => n + p.count, 0) };
   }).sort((a, b) => b.count - a.count);
+}
+
+/**
+ * The two closing lines under the mistakes: groups with nothing missed, and
+ * cleared types. Older practice may only have cleared a whole group; that is
+ * left out while the group still has mistakes, so the page never says both.
+ */
+export function quietLines(patterns: ProgressPattern[]) {
+  const missed = new Set(
+    patterns.filter((p) => p.status !== "Cleared").map((p) => groupOf(p.category)),
+  );
+  const done = patterns.filter(
+    (p) =>
+      p.status === "Cleared" &&
+      !(typeLabel(p.category) === groupOf(p.category) && missed.has(groupOf(p.category))),
+  );
+  const clearedGroups = new Set(done.map((p) => groupOf(p.category)));
+  return {
+    clean: MISTAKE_GROUPS.map((g) => g.name).filter(
+      (name) => !missed.has(name) && !clearedGroups.has(name),
+    ),
+    cleared: done.map((p) => typeLabel(p.category)),
+  };
 }

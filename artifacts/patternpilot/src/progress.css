@@ -48,8 +48,7 @@ a.row-button:hover {
   background: var(--learner-tint);
 }
 a.row-button:focus-visible,
-.mistake-group summary:focus-visible,
-.progress-cleared summary:focus-visible {
+.mistake-group summary:focus-visible {
   outline: 2px solid var(--learner-green);
   outline-offset: 4px;
 }
@@ -104,7 +103,6 @@ a.row-button:focus-visible,
   font: 15px/1.5 var(--font-hand);
 }
 .mistake-group ul,
-.progress-cleared ul,
 .progress-passages ol {
   margin: 0;
   padding: 0;
@@ -158,26 +156,17 @@ a.row-button:focus-visible,
   color: var(--learner-secondary);
   font: 16px/1.5 var(--font-hand);
 }
-.mistake-group summary,
-.progress-cleared summary {
+.progress-clean + .progress-clean {
+  margin-top: -10px;
+  padding-top: 0;
+  border-top: 0;
+}
+.mistake-group summary {
   width: fit-content;
   padding: 10px 0;
   color: var(--learner-green);
   font: 600 16px/1.5 var(--font-hand);
   cursor: pointer;
-}
-.progress-cleared {
-  padding: 8px 0;
-  border-top: 1px solid #aeb9b3;
-}
-.progress-cleared li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
-  color: var(--learner-secondary);
-  font-size: 16px;
 }
 .progress-footnote {
   margin: 0;

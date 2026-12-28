@@ -1021,7 +1021,25 @@
   transform: rotate(-0.2deg);
 }
 
+.landing-faq summary:focus {
+  outline: none;
+}
+
+.landing-faq summary:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-color: var(--learner-green);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.landing-faq summary:focus-visible span {
+  outline: 2px solid var(--learner-green);
+  outline-offset: 3px;
+}
+
 .landing-faq summary span {
+  flex-shrink: 0;
   width: 25px;
   height: 25px;
   display: grid;

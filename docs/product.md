@@ -232,8 +232,8 @@ It answers two questions: what kinds of mistakes do I make, and what should I pr
 - **Summary:** one line, *2 passages · 55% correct · 5 drills*.
 - **Practise next** (mint card): the type with the most active misses, its group and **Practise 5 sentences**. With nothing active: *Try another passage*.
 - **Your mistakes:** the five groups, most misses first. Left: the group with its miss count underneath. Middle: only the types the learner missed (three, then *N more types*). No example words. The last drill shows beside the type as five dots (*3 of 5*). Right: **Practise →**. Light lines separate types, running from the type to its button; darker full-width lines separate groups.
-- **Buttons on this page:** the standard under *Components*. Primary (the main next step) = green fill with white text. Secondary (**Practise →**, **Review →**) = white fill with a gray border and ink text. Both have a 3px bottom edge. No text links.
-- **Groups without misses and cleared types:** Groups without misses share one quiet line at the end, such as *No misses in Word form, Small words, or Spelling*. Cleared types fold into *✓ N cleared* with **Review →**. No *Pattern* / *Possible pattern* labels here.
+- **Buttons on this page:** the standard under *Components*. Primary (the main next step) = green fill with white text. Secondary (**Practise →**, and **Review →** beside a passage) = white fill with a gray border and ink text. Both have a 3px bottom edge. No text links.
+- **Groups without misses and cleared types:** Groups without misses share one quiet line at the end, such as *No misses in Word form, Small words, or Spelling*. Cleared types share the next line, such as *✓ Mistakes cleared: One or more than one*, with no fold and no button. An older drill that cleared a whole group is left out while that group still has misses. No *Pattern* / *Possible pattern* labels here.
 - **Drill results:** one chart of the last 12 drills, scored out of 5, with a dotted line at 5 of 5. Learners choose a type to see it as the green line; other drills are gray dots. Hidden until a drill exists.
 - **Passages:** newest first; title, group · date, *7 of 10* and **Review**.
 - **Empty state:** *"Finish a passage to see your mistakes here."*, **Start practice**, and a labelled example, also used on the homepage.
@@ -324,6 +324,7 @@ It answers two questions: what kinds of mistakes do I make, and what should I pr
 | 2026-12-28 | Follow-up drills rebuilt as optional groups of five, split into "missed the form" and "misspelled it", with grammar labels under the words | Drills repeated, practised unrelated words and ignored what the learner typed; long explanations were hard to read |
 | 2026-12-28 | Mistakes are named by five groups with 23 specific types inside, on results, Progress and drills; patterns and clearing work per type | "Word retrieval" didn't tell learners what to fix, and 23 types alone were too many to take in |
 | 2026-12-28 | Progress actions are buttons, replacing the 2026-09-29 text links: green primary, white secondary with a gray border, as in the visual standard. Other screens keep the dark pencil outline for now | The owner wants the visual standard followed; the page is now where learners pick what to practise |
+| 2026-12-28 | Homepage FAQ leads with what makes the product different, then the format, free offer, price, phone use and data. Every claim must be true today: no score promises, testimonials or "real TOEFL questions", and the ETS line stays | Sell the product and build trust without overclaiming |
 | 2026-12-28 | Progress redesigned around the five groups and one next step; the drill chart stays, one highlighted type at a time | The old page repeated itself and had a crowded table |
 
 ## 11. Open questions

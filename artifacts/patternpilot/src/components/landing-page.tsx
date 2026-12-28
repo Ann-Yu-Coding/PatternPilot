@@ -437,21 +437,28 @@ function HowVisual({ step }: { step: number }) {
 
 const faqs = [
   [
-    "Is it free?",
-    `Yes. ${FREE_PASSAGE_LIMIT} passages are free, including retries and their targeted drills.`,
-  ],
-  ["Do I need an account?", "No. You can start practising without signing up."],
-  [
-    "Where is my data stored?",
-    "Your practice history stays in this browser. If you join the waitlist, your email is stored in our database.",
+    "How is this different from a normal practice test?",
+    "A practice test gives you a score. Pattern Study shows you what is behind it. It sorts every mistake into one of 23 types, such as verb or noun, then gives you five sentences on that exact skill. Words you missed come back in new sentences, so you practise what you need instead of starting another random test.",
   ],
   [
-    "Is this the official TOEFL?",
-    "No. Pattern Study uses original practice passages and is not affiliated with or endorsed by ETS.",
+    "How close is it to the real TOEFL task?",
+    "You practise the same skill in the same format: a short academic passage with ten words to complete. Our three-minute clock helps you build speed, and you can pause it. Every passage is original and built around the patterns this task uses. Pattern Study is independent and is not affiliated with or endorsed by ETS.",
   ],
   [
-    "Which devices work?",
-    "Pattern Study is designed phone-first and also works in current tablet and desktop browsers. Your history stays with the browser and device you used.",
+    "What do I get for free?",
+    `${FREE_PASSAGE_LIMIT} full passages, chosen by you from 8 topics. Your mistake review, retries and follow-up drills are all included. You don’t need a card or an account.`,
+  ],
+  [
+    "What happens after the free passages?",
+    `You keep your results and can go on practising their drills. Full access is planned at US$${MONTHLY_PRICE_USD}/month. Join the waitlist and we’ll email you when it’s available. You pay nothing today.`,
+  ],
+  [
+    "Can I practise on my phone?",
+    "Yes. It is designed for phones first and also works on tablets and computers. A passage takes about three minutes, so it fits into a short break. Use the same browser each time to keep your progress together.",
+  ],
+  [
+    "What happens to my data?",
+    "Your practice history is saved in your own browser, not in an account. Your answers are sent to us only to be checked, and we don’t save them in our database. If you join the waitlist, we store your email to contact you about access.",
   ],
 ];
 

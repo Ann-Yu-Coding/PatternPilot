@@ -11,7 +11,7 @@ import {
   withSpecificTypes,
   type Attempt,
 } from "./practice-history";
-import { mistakeGroups, progressPatterns } from "./progress";
+import { mistakeGroups, quietLines, progressPatterns } from "./progress";
 
 type Answer = [id: string, prefix: string, word: string, typed: string, type: string];
 const attempt = (id: string, answers: Answer[], timestamp = Number(id)): Attempt =>
@@ -119,4 +119,18 @@ it("a drill link names its type, and a skipped adverb keeps its spelling group",
     );
   assert.deepEqual(link(""), { category: "academic-vocabulary", type: "adverb-form", missed: "s__b1" });
   assert.equal(link("ct").category, "noun-formation");
+});
+
+it("a group is never shown as both missed and cleared", () => {
+  const pattern = (category: string, status: string) =>
+    ({ category, status, count: 1, drills: [] }) as unknown as Parameters<typeof quietLines>[0][number];
+  const lines = quietLines([
+    pattern("academic-words", "Pattern"),
+    pattern("academic-vocabulary", "Cleared"),
+    pattern("plural", "Cleared"),
+  ]);
+  assert.deepEqual(lines.cleared, ["One or more than one"]);
+  assert.ok(!lines.clean.includes("Vocabulary"));
+  assert.ok(!lines.clean.includes("Grammar endings"));
+  assert.ok(lines.clean.includes("Spelling"));
 });

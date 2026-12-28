@@ -14,6 +14,7 @@ import { groupOf, typeLabel } from "../lib/mistake-types";
 import { passageGroup } from "../lib/product-config";
 import {
   mistakeGroups,
+  quietLines,
   progressPatterns,
   progressSummary,
 } from "../lib/progress";
@@ -43,11 +44,10 @@ export function ProgressPage() {
   const summary = progressSummary(history);
   const patterns = progressPatterns(history);
   const next = patterns.find((p) => p.status !== "Cleared");
-  const cleared = patterns.filter((p) => p.status === "Cleared");
   const drillHref = (type: string) =>
     `/training?${drillQuery(history, type)}&passage=${encodeURIComponent(summary.passages[0]?.passageId ?? "")}`;
   const groups = mistakeGroups(patterns);
-  const clean = groups.filter((g) => g.count === 0).map((g) => g.name);
+  const { clean, cleared } = quietLines(patterns);
   return (
     <LearnerShell progress>
       <div className="progress-view">
@@ -116,20 +116,10 @@ export function ProgressPage() {
                   </p>
                 )}
                 {cleared.length > 0 && (
-                  <details className="progress-cleared">
-                    <summary>✓ {cleared.length} cleared</summary>
-                    <ul>
-                      {cleared.map((p) => (
-                        <li key={p.category}>
-                          <span>{typeLabel(p.category)}</span>
-                          <Link className="row-button" href={drillHref(p.category)}>
-                            Review →
-                            <span className="sr-only"> {typeLabel(p.category)}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
+                  <p className="progress-clean">
+                    <span aria-hidden="true">✓ </span>Mistakes cleared:{" "}
+                    {cleared.join(", ")}
+                  </p>
                 )}
                 <p className="progress-footnote">
                   From your last 5 passages. Get 5 of 5 in a drill to clear a

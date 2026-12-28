@@ -34,13 +34,13 @@ export function DrillChart({ drills }: { drills: DrillLog[] }) {
   const recent = [...drills]
     .sort((a, b) => a.timestamp - b.timestamp)
     .slice(-SHOWN);
-  // Most recently practised first.
-  const types = [...new Set(recent.map((d) => d.category).reverse())];
+  // By name, as two older categories share one. Most recently practised first.
+  const types = [...new Set(recent.map((d) => typeLabel(d.category)).reverse())];
   const type = chosen && types.includes(chosen) ? chosen : types[0];
   const step = (width - LEFT - 12) / recent.length;
   const x = (i: number) => LEFT + (i + 0.5) * step;
   const y = (d: DrillLog) => BOTTOM - (d.score / d.total) * (BOTTOM - TOP);
-  const points = recent.map((d, i) => ({ d, i, on: d.category === type }));
+  const points = recent.map((d, i) => ({ d, i, on: typeLabel(d.category) === type }));
   const line = points.filter((p) => p.on);
   const shown = active === null ? null : recent[active];
   const describe = (d: DrillLog) =>
@@ -57,7 +57,7 @@ export function DrillChart({ drills }: { drills: DrillLog[] }) {
               aria-pressed={t === type}
               onClick={() => setChosen(t)}
             >
-              {typeLabel(t)}
+              {t}
             </button>
           ))}
         </div>
