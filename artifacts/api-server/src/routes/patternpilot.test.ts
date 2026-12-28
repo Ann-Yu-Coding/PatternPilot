@@ -287,16 +287,16 @@ it("stores normalized waitlist emails once and rejects invalid addresses", async
  } finally { await pool.query("DELETE FROM waitlist WHERE email=$1",[email]); }
 });
 
-it("counts price views and clicks for the owner only", async () => {
- const read=async()=>await (await rawRequest("/admin/price-interest")).json() as {seen:number;clicked:number};
+it("counts anonymous usage steps for the owner only", async () => {
+ const read=async()=>await (await rawRequest("/admin/usage")).json() as Record<string,number>;
  const before=await read();
- assert.equal((await rawRequest("/price-interest",{event:"seen"})).status,204);
- assert.equal((await rawRequest("/price-interest",{event:"clicked"})).status,204);
- assert.equal((await rawRequest("/price-interest",{event:"clicked"})).status,204);
- assert.deepEqual(await read(),{seen:before.seen+1,clicked:before.clicked+2});
- assert.equal((await rawRequest("/price-interest",{event:"other"})).status,400);
- assert.equal((await rawRequest("/price-interest",{})).status,400);
- assert.equal((await fetch(base+"/admin/price-interest")).status,401);
+ assert.equal((await rawRequest("/usage",{events:["opened","passage1"]})).status,204);
+ assert.equal((await rawRequest("/usage",{events:["passage1"]})).status,204);
+ const after=await read();
+ assert.deepEqual(after,{...before,opened:before.opened+1,passage1:before.passage1+2});
+ for(const events of [["other"],["opened","other"],["opened","opened"],[],"opened",undefined]) assert.equal((await rawRequest("/usage",{events})).status,400);
+ assert.deepEqual(await read(),after);
+ assert.equal((await fetch(base+"/admin/usage")).status,401);
 });
 
 it("five-item drills reveal only the checked item before the final submission", async () => {

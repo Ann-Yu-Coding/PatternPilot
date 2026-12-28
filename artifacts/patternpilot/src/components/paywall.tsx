@@ -6,7 +6,7 @@ import { readHistory } from "../lib/history-storage";
 import { typeLabel } from "../lib/mistake-types";
 import { latestPassages, findPatterns } from "../lib/practice-history";
 import { grantEarlyAccess, hasEarlyAccess } from "../lib/early-access";
-import { countPriceEvent } from "../lib/price-interest";
+import { noteUsage } from "../lib/usage";
 import {
   FREE_PASSAGE_LIMIT,
   MONTHLY_PRICE_USD,
@@ -14,7 +14,7 @@ import {
 } from "../lib/product-config";
 const MORE = SEEDED_PASSAGE_ORDER.length - FREE_PASSAGE_LIMIT;
 export function Paywall() {
-  useEffect(() => countPriceEvent("seen"), []);
+  useEffect(() => noteUsage("seen"), []);
   const history = readHistory(),
     latest = latestPassages(history),
     patterns = findPatterns(history);
@@ -59,7 +59,7 @@ export function Paywall() {
         <Link
           className="learner-button"
           href="/waitlist"
-          onClick={() => countPriceEvent("clicked")}
+          onClick={() => noteUsage("clicked")}
         >
           Unlock full access · ${MONTHLY_PRICE_USD}/month
         </Link>
@@ -118,6 +118,7 @@ export function Waitlist() {
                   );
                   if (!response.ok) throw new Error();
                   grantEarlyAccess();
+                  noteUsage("joined");
                   setStatus("saved");
                   setEmail("");
                 } catch {

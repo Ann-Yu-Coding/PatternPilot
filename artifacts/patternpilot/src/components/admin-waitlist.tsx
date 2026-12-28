@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { AdminAccess } from "./admin-access";
-import { MONTHLY_PRICE_USD } from "../lib/product-config";
+import { UsageFunnel } from "./usage-funnel";
+import { stopCountingThisBrowser, type UsageEvent } from "../lib/usage";
 
 type Entry = { email: string; createdAt: string };
 
 function WaitlistTable({ secret }: { secret: string }) {
   const [entries, setEntries] = useState<Entry[] | null>(null);
-  const [price, setPrice] = useState<{ seen: number; clicked: number } | null>(
-    null,
-  );
+  const [totals, setTotals] = useState<Record<UsageEvent, number> | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState("");
   useEffect(() => {
@@ -18,11 +17,12 @@ function WaitlistTable({ secret }: { secret: string }) {
         headers: { Authorization: `Bearer ${secret}` },
         cache: "no-store",
       }).then((r) => (r.ok ? r.json() : Promise.reject(new Error())));
-    Promise.all([load("waitlist"), load("price-interest")])
+    Promise.all([load("waitlist"), load("usage")])
       .then(([emails, counts]) => {
         if (!current) return;
         setEntries(emails);
-        setPrice(counts);
+        setTotals(counts);
+        stopCountingThisBrowser();
       })
       .catch(() => current && setFailed(true));
     return () => {
@@ -42,35 +42,20 @@ function WaitlistTable({ secret }: { secret: string }) {
   return (
     <div className="learner-page">
       <main className="learner-main admin-waitlist">
-        <h1>Seed users</h1>
-        {price && (
-          <dl className="admin-price">
-            <div>
-              <dt>Saw the US${MONTHLY_PRICE_USD} price</dt>
-              <dd>{price.seen}</dd>
-            </div>
-            <div>
-              <dt>Clicked the button</dt>
-              <dd>{price.clicked}</dd>
-            </div>
-            <div>
-              <dt>Left an email</dt>
-              <dd>{entries?.length ?? 0}</dd>
-            </div>
-          </dl>
-        )}
+        <h1>How the test is going</h1>
+        {totals && <UsageFunnel totals={totals} />}
         {failed ? (
           <p role="alert">Couldn’t load this page. Refresh and try again.</p>
         ) : !entries ? (
           <p>Loading…</p>
         ) : !entries.length ? (
-          <p>No one has joined yet.</p>
+          <p>No emails yet.</p>
         ) : (
           <>
             <div className="admin-waitlist-bar">
               <p>
                 {entries.length} {entries.length === 1 ? "person" : "people"}{" "}
-                joined
+                left an email
               </p>
               <button className="learner-button secondary" onClick={copy}>
                 Copy all emails

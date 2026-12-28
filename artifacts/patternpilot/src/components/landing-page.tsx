@@ -458,7 +458,7 @@ const faqs = [
   ],
   [
     "What happens to my data?",
-    "Your practice history is saved in your own browser, not in an account. Your answers are sent to us only to be checked, and we don’t save them in our database. If you join the waitlist, we store your email to contact you about access. We also count how many people view and click our price, without recording who they are.",
+    "Your practice history is saved in your own browser, not in an account. Your answers are sent to us only to be checked, and we don’t save them in our database. If you join the waitlist, we store your email to contact you about access. We also count how many people reach each step, such as finishing a passage or viewing our price, without recording who they are.",
   ],
 ];
 

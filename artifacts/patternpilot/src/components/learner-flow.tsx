@@ -27,6 +27,7 @@ import {
   undoRestart,
 } from "../lib/practice-clock";
 import { PatternCard } from "./pattern-card";
+import { noteUsage } from "../lib/usage";
 import { readHistory, saveHistory } from "../lib/history-storage";
 import {
   recordAttempt,
@@ -248,6 +249,7 @@ function AnswerReview({
 }
 
 export function LearnerFlow() {
+  useEffect(() => noteUsage("opened"), []);
   const [,navigate] = useLocation();
   const { data, isLoading, isError, refetch } = useListPracticeSets();
   const start = useStartPracticeSession();

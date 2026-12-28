@@ -1703,16 +1703,48 @@
 .admin-waitlist time {
   color: var(--learner-secondary);
 }
-.admin-price {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 48px;
-  margin: 0 0 32px;
+.usage-funnel {
+  margin-bottom: 40px;
 }
-.admin-price dt {
+.usage-funnel h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+.usage-funnel ol {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.usage-funnel li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 150px;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 6px 0;
+}
+.usage-track {
+  height: 20px;
+}
+.usage-track span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--learner-green);
+}
+.usage-count small,
+.usage-note {
+  margin-left: 10px;
   color: var(--learner-secondary);
 }
-.admin-price dd {
-  margin: 0;
-  font-size: 28px;
+.usage-note {
+  margin-left: 0;
+}
+@media (max-width: 640px) {
+  .usage-funnel li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .usage-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
